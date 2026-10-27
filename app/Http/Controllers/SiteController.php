@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CaseStudy;
+use App\Models\ClientLogo;
+use App\Models\GalleryItem;
+use App\Models\Sector;
+use App\Models\Service;
+use App\Models\Stat;
+use App\Models\TeamMember;
+use App\Models\Testimonial;
+use App\Support\Seo;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SiteController extends Controller
+{
+    public function home(): Response
+    {
+        $cases = CaseStudy::published()->orderBy('sort');
+
+        return $this->page('Home', [
+            'stats' => Stat::visible()->limit(6)->get(['value', 'label']), // §6.2: six tiles
+            'lead' => (clone $cases)->where('is_lead', true)->first(),
+            'featured' => (clone $cases)->where('is_featured', true)->where('is_lead', false)->limit(3)->get(),
+            'logos' => ClientLogo::onWall()->get(['name', 'logo']),
+            'services' => Service::orderBy('sort')->get(['name', 'slug', 'door_copy']),
+        ], Seo::meta('Home', 'OmniSpace 3D conceives, plans and runs Kenya’s most complex events — on infrastructure we own. Heads-of-state summits, international conferences, exhibitions.'));
+    }
+
+    public function work(): Response
+    {
+        return $this->page('Work/Index', [
+            'cases' => CaseStudy::published()->with('sectors:id,slug', 'services:id,slug')
+                ->orderByDesc('is_lead')->orderBy('sort')
+                ->get(['id', 'title', 'slug', 'client', 'event', 'year', 'hero_image']),
+            'sectors' => Sector::orderBy('sort')->get(['name', 'slug']),
+            'services' => Service::orderBy('sort')->get(['name', 'slug']),
+        ], Seo::meta('Work', 'Judge us by the rooms we’ve built — case studies from UN summits, international conferences and Kenya’s largest public events.'));
+    }
+
+    public function caseStudy(CaseStudy $caseStudy): Response
+    {
+        abort_unless(CaseStudy::published()->whereKey($caseStudy->id)->exists(), 404);
+
+        $caseStudy->load('images', 'services:id,name,slug', 'sectors:id,name,slug');
+
+        return $this->page('Work/Show', [
+            'case' => $caseStudy->only([
+                'title', 'slug', 'client', 'event', 'year', 'hero_image', 'hero_photographer_credit',
+                'hero_video_url', 'context', 'brief', 'delivered', 'metrics', 'safety_line',
+                'images', 'services', 'sectors',
+            ]) + ['testimonial' => $caseStudy->publicTestimonial()],
+            'related' => CaseStudy::published()->whereKeyNot($caseStudy->id)
+                ->whereHas('services', fn ($q) => $q->whereIn('services.id', $caseStudy->services->pluck('id')))
+                ->limit(3)->get(['title', 'slug', 'client', 'hero_image']),
+        ], Seo::meta(
+            $caseStudy->title,
+            $caseStudy->seo_description ?? str($caseStudy->context)->limit(155)->toString(),
+            $caseStudy->hero_image ? "storage/{$caseStudy->hero_image}" : null,
+        ));
+    }
+
+    public function gallery(): Response
+    {
+        return $this->page('Work/Gallery', [
+            'items' => GalleryItem::where('published', true)->orderBy('sort')
+                ->get(['id', 'category', 'image', 'video_url', 'caption', 'event', 'photographer_credit']),
+            'categories' => GalleryItem::CATEGORIES,
+        ], Seo::meta('Gallery', 'Structures, AV & staging, décor, exhibition stands and site services — real OmniSpace 3D event photography.'));
+    }
+
+    public function services(): Response
+    {
+        return $this->page('Services/Index', [
+            'services' => Service::orderBy('sort')->get(['name', 'slug', 'door_copy', 'summary']),
+        ], Seo::meta('Services', 'Event management, technical production & AV, event infrastructure at scale, and exhibitions — one partner, one accountability chain.'));
+    }
+
+    public function service(Service $service): Response
+    {
+        return $this->page('Services/Show', [
+            'service' => $service,
+            'cases' => $service->caseStudies()->published()->limit(3)->get(['title', 'slug', 'client', 'hero_image']),
+        ], Seo::meta($service->name, $service->door_copy));
+    }
+
+    public function safety(): Response
+    {
+        return $this->page('Safety', [], Seo::meta('Safety & Standards', 'Every event de-risked before a single structure goes up — EHS oversight, risk methodology, engineering standards and QA.'));
+    }
+
+    public function about(): Response
+    {
+        return $this->page('About', [
+            'team' => TeamMember::where('consented', true)->orderBy('sort')->get(['name', 'title', 'department', 'bio', 'portrait']),
+            'testimonials' => Testimonial::where('cleared', true)->orderBy('sort')->get(['quote', 'name', 'title', 'organisation']),
+            'stats' => Stat::visible()->get(['value', 'label']),
+        ], Seo::meta('About', 'OmniSpace 3D Events Ltd — Nairobi, since 2018. Five full-time in-house departments and an owned national transport fleet.'));
+    }
+
+    public function contact(): Response
+    {
+        return $this->page('Contact', [], Seo::meta('Contact', 'Planning something complex? Start a conversation with OmniSpace 3D.'));
+    }
+
+    public function privacy(): Response
+    {
+        return $this->page('Privacy', [], Seo::meta('Privacy', 'Privacy policy for omnispace3d.com.'));
+    }
+
+    private function page(string $component, array $props, array $meta): Response
+    {
+        return Inertia::render($component, $props)->withViewData(['meta' => $meta]);
+    }
+}

@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@source '../views';
+@source '../js';
+
+/* Brand tokens — OmniSpace 3D teal + Arial (Blueprint §7.2). One place to change the look. */
+@theme {
+    --font-sans: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+    --color-teal: #0A9696;
+    --color-teal-dark: #077373;
+    --color-teal-light: #D5EFEF;
+    --color-ink: #2B2B2B;
+    --color-muted: #6B6B6B;
+    --color-charcoal: #333333;
+}

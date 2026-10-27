@@ -1,0 +1,105 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\CaseStudy;
+use App\Models\ClientLogo;
+use App\Models\Sector;
+use App\Models\Service;
+use App\Models\Setting;
+use App\Models\Stat;
+use Illuminate\Database\Seeder;
+
+/**
+ * Seeds the skeleton from the Website Strategy & Blueprint (July 2026) and the
+ * Drive brochures. Case studies are seeded UNPUBLISHED with permission_on_file
+ * false: nothing goes live until clearances (§8) are ticked in /admin.
+ */
+class ContentSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $sectors = collect([
+            'Government & Multilateral', 'Diplomatic', 'Corporate', 'Exhibitions & Trade',
+        ])->mapWithKeys(fn ($name, $i) => [$name => Sector::updateOrCreate(
+            ['slug' => str($name)->slug()], ['name' => $name, 'sort' => $i],
+        )]);
+
+        // §6.4 — four doors.
+        $services = collect([
+            ['Event Management & Production', 'From first concept to final report — one partner, one accountability chain.',
+                ['Concept development & planning', 'Run-of-show', 'Delegate registration (Cvent, RFID)', 'Protocol & VIP management', '10-Deliverable Production Framework']],
+            ['Technical Production & AV', 'Show design, technical planning and flawless live delivery — on systems we own.',
+                ['D&B Audiotechnik line array — audio to 50,000 pax', 'P2/P5 LED, indoor & outdoor', 'Martin lighting', 'BOSCH DCN interpretation', 'Fully kitted OB van', '1,000+ sqm of staging']],
+            ['Event Infrastructure at Scale', 'Structures to 50 metres span — the only ones in Kenya — with flooring, power, climate and sanitation to match.',
+                ['A-frame to 50m, Megaflex, Crystal Palace glass, pagodas', 'Raised flooring & HVAC', 'Generators 20–275 kVA', 'Self-powered telescoping floodlights', 'VVIP sanitation trailers & security screening', 'Owned transport fleet — prime movers to vans']],
+            ['Exhibitions & Custom Stands', 'Design-and-build stands, shell scheme at scale — and the region’s only online exhibitor portal.',
+                ['Custom stands & pavilions, built in our own workshops', 'Shell-scheme provision', 'Exhibitor account management', 'Online exhibitor portal — design, furnish, pay', 'Branding, furniture, AV & personnel']],
+        ])->mapWithKeys(fn ($s, $i) => [$s[0] => Service::updateOrCreate(
+            ['slug' => str($s[0])->slug()],
+            ['name' => $s[0], 'door_copy' => $s[1], 'capabilities' => $s[2], 'sort' => $i],
+        )]);
+
+        // §2.2 — stats block. Verified tiles as recorded; edit in /admin.
+        foreach ([
+            ['14', 'heads of state · one summit', 'ICPD25, Experience Register', true],
+            ['10,000+', 'delegates from 100+ countries', 'ICPD25, Experience Register', true],
+            ['30,000+', 'sqm of tent structures', 'Infrastructure & Services 2026 brochure', true],
+            ['50m', 'Kenya’s only 50m-span structure', 'Capability Master File §2/§3', true],
+            ['5', 'full-time in-house departments', 'Repositioning Overview, Pillar 3', true],
+            ['2018', 'delivering since', 'Certificate of Incorporation, 14 March 2018', true],
+            // Homepage shows the first six (§6.2 wireframe); this one appears on About.
+            ['12,000+', 'delegates — GITEX Africa Kenya 2026', 'Experience Register', true],
+            // §2.3 open item 2 — press-sourced only; stays hidden until verified.
+            ['30,000', 'registered marathon participants', 'Press only — needs primary source', false],
+        ] as $i => [$value, $label, $source, $verified]) {
+            Stat::updateOrCreate(['label' => $label], compact('value', 'source', 'verified') + ['sort' => $i]);
+        }
+
+        // §8.1 — the nine launch cases. Unpublished until cleared.
+        $gov = $sectors['Government & Multilateral'];
+        foreach ([
+            ['Kaoun International — GITEX Africa / AI Everything Kenya, 2026', 'Kaoun International (DWTC)', 'GITEX Africa / AI Everything Kenya', 2026, 1, true, [$sectors['Exhibitions & Trade']], ['Event Infrastructure at Scale', 'Exhibitions & Custom Stands'], [['12,000+', 'delegates'], ['100+', 'countries']]],
+            ['UN-Habitat — UN-Habitat Assembly 2.0, 2023', 'UN-Habitat', 'UN-Habitat Assembly', 2023, 1, false, [$gov], ['Event Management & Production'], [['3,600', 'delegates'], ['Sole', 'consultant']]],
+            ['UNFPA — Nairobi Summit / ICPD25, 2019', 'UNFPA', 'Nairobi Summit on ICPD25', 2019, 1, false, [$gov], ['Event Infrastructure at Scale', 'Event Management & Production'], [['14', 'heads of state'], ['10,000+', 'delegates'], ['100+', 'countries']]],
+            ['EMAP Global / EnergyNet — Africa Energy Forum, 2023', 'EnergyNet', 'Africa Energy Forum', 2023, 1, false, [$sectors['Corporate']], ['Event Infrastructure at Scale', 'Technical Production & AV'], [['3,000+', 'international delegates'], ['100+', 'exhibitors'], ['15', 'month planning cycle']]],
+            ['Council of Governors — Devolution Conference, 2025', 'Council of Governors', 'Devolution Conference', 2025, 1, false, [$gov], ['Event Infrastructure at Scale'], [['9,000+', 'delegates']]],
+            ['Tatu City — Tatu City Live, 2026', 'Tatu City', 'Tatu City Live', 2026, 3, false, [$sectors['Corporate']], ['Technical Production & AV'], [['~600', 'guests'], ['3-part', 'production'], ['0', 'safety incidents']]],
+            ['After Six Creatives — Standard Chartered Nairobi Marathon, 2025', 'After Six Creatives', 'Standard Chartered Nairobi Marathon', 2025, 1, false, [$sectors['Corporate']], ['Event Infrastructure at Scale'], []],
+            ['IATA — Ground Handling Conference, 2025', 'IATA', 'IATA Ground Handling Conference', 2025, 2, false, [$gov], ['Technical Production & AV'], [['850+', 'delegates'], ['87', 'countries'], ['78', 'airlines']]],
+            ['British High Commission — King’s Birthday Celebration, 2025', 'British High Commission', 'King’s Birthday Celebration', 2025, 2, false, [$sectors['Diplomatic']], ['Event Management & Production'], [['1,500+', 'guests']]],
+        ] as $i => [$title, $client, $event, $year, $tier, $lead, $caseSectors, $caseServices, $metrics]) {
+            $case = CaseStudy::updateOrCreate(['slug' => str($title)->slug()], [
+                'title' => $title, 'client' => $client, 'event' => $event, 'year' => $year,
+                'tier' => $tier, 'is_lead' => $lead, 'is_featured' => $i < 6, 'sort' => $i,
+                'metrics' => array_map(fn ($m) => ['value' => $m[0], 'label' => $m[1]], $metrics),
+            ]);
+            $case->sectors()->sync(collect($caseSectors)->pluck('id'));
+            $case->services()->sync($services->only($caseServices)->pluck('id'));
+        }
+
+        // §8.3 — logo candidates. Permission unticked; UN agencies flagged off the wall.
+        foreach ([
+            'Council of Governors', 'Kaoun International', 'IATA', 'British High Commission', 'IBM', 'CCI Kenya',
+            'Tatu City', 'AmCham Kenya', 'ID4Africa', 'KDIC', 'Britam', 'Co-operative Bank', 'Medic East Africa',
+            'EnergyNet', 'Standard Chartered',
+        ] as $i => $name) {
+            ClientLogo::updateOrCreate(['name' => $name], ['sort' => $i]);
+        }
+        foreach (['UNFPA', 'UN-Habitat'] as $name) {
+            ClientLogo::updateOrCreate(['name' => $name], ['is_un_agency' => true, 'sort' => 99]);
+        }
+
+        // §6.6 footer record. Atlanta office hidden until confirmed (open item 5).
+        foreach ([
+            'address' => ['streetAddress' => 'Eldama Park', 'addressLocality' => 'Nairobi', 'addressCountry' => 'KE'],
+            'email' => 'info@omnispace3d.com',
+            'phones' => ['+254 706 001 723', '+254 20 428 9504'],
+            'memberships' => ['EMAK', 'MSK', 'PRSK', 'MPI'],
+            'socials' => [],
+            'us_office_confirmed' => false,
+        ] as $key => $value) {
+            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+    }
+}
