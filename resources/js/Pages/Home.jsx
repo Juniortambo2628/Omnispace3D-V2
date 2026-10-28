@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
 import HeroMedia from '../Components/HeroMedia';
 import { CountUp, ParallaxImage, Reveal } from '../Components/Motion';
+import { DraftTag, PhotoPending } from '../Components/Ui';
 import { Arrow } from '../Layouts/Site';
 
 const img = (path) => (path ? `/storage/${path}` : null);
@@ -73,7 +74,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                 <section className="mx-auto flex max-w-[1360px] flex-wrap items-start gap-18 px-4 py-32 sm:px-10">
                     <div className="min-w-0 flex-[1_1_560px] lg:sticky lg:top-28">
                         <div className="aspect-[4/5] overflow-hidden bg-night">
-                            {lead.hero_image && <img src={img(lead.hero_image)} alt={lead.title} className="h-full w-full object-cover object-[55%_center]" />}
+                            {lead.hero_image ? <img src={img(lead.hero_image)} alt={lead.title} className="h-full w-full object-cover object-[55%_center]" /> : <PhotoPending large />}
                         </div>
                     </div>
                     <Reveal className="min-w-0 flex-[1_1_480px] lg:pt-12">
@@ -182,8 +183,9 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                         {featured.map((c, i) => (
                             <Reveal key={c.slug} delay={i * 0.08}>
                                 <Door href={`/work/${c.slug}`} className="group flex flex-col gap-4.5 text-night">
-                                    <div className="aspect-[4/3] overflow-hidden bg-night">
-                                        {c.hero_image && <img src={img(c.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
+                                    <div className="relative aspect-[4/3] overflow-hidden bg-night">
+                                        {c.is_draft && <DraftTag className="absolute left-3 top-3 z-10" />}
+                                        {c.hero_image ? <img src={img(c.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <PhotoPending />}
                                     </div>
                                     <p className="text-sm text-muted">{c.client} · {c.year}</p>
                                     <h3 className="text-[26px] font-bold leading-[1.2] group-hover:text-teal-ink">{c.event}</h3>

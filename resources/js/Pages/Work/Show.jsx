@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { CountUp, Reveal } from '../../Components/Motion';
-import { DraftTag } from '../../Components/Ui';
+import { DraftTag, PhotoPending } from '../../Components/Ui';
 import VideoEmbed from '../../Components/VideoEmbed';
 import { Arrow } from '../../Layouts/Site';
 
@@ -35,9 +35,9 @@ export default function WorkShow({ case: c, related }) {
 
             {/* 1 · hero */}
             <div className="relative aspect-[21/9] min-h-[420px] overflow-hidden bg-night">
-                {c.hero_video_url ? <VideoEmbed url={c.hero_video_url} title={c.title} /> : c.hero_image && (
+                {c.hero_video_url ? <VideoEmbed url={c.hero_video_url} title={c.title} /> : c.hero_image ? (
                     <img src={img(c.hero_image)} alt={c.title} className="absolute inset-0 h-full w-full object-cover object-[center_45%]" />
-                )}
+                ) : <div className="absolute inset-0"><PhotoPending large /></div>}
                 {c.hero_photographer_credit && <p className="absolute bottom-5 left-4 text-xs text-white/60 sm:left-10">Photo: {c.hero_photographer_credit}</p>}
             </div>
 
@@ -142,8 +142,9 @@ export default function WorkShow({ case: c, related }) {
                             {related.map((r, i) => (
                                 <Reveal key={r.slug} delay={i * 0.08}>
                                     <Link href={`/work/${r.slug}`} className="group flex flex-col gap-4 text-night">
-                                        <div className="aspect-[4/3] overflow-hidden bg-night">
-                                            {r.hero_image && <img src={img(r.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
+                                        <div className="relative aspect-[4/3] overflow-hidden bg-night">
+                                            {r.is_draft && <DraftTag className="absolute left-3 top-3 z-10" />}
+                                            {r.hero_image ? <img src={img(r.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <PhotoPending />}
                                         </div>
                                         <p className="text-sm text-muted">{r.client}</p>
                                         <h3 className="flex items-center gap-2 text-2xl font-bold group-hover:text-teal-ink">{r.title} <Arrow className="opacity-0 transition group-hover:opacity-100" /></h3>
