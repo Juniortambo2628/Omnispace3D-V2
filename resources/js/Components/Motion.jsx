@@ -50,8 +50,11 @@ export function CountUp({ value, className = '' }) {
 
     if (!match) return <span className={className}>{value}</span>;
     const formatted = match[2].includes(',') ? shown.toLocaleString('en-US') : String(shown);
+    // The real figure is always in the text (for crawlers and screen readers); the
+    // counting digits are presentation only.
     return (
-        <span ref={ref} className={className} aria-label={String(value)}>
+        <span ref={ref} className={className}>
+            <span className="sr-only">{value}</span>
             <span aria-hidden="true">{match[1]}{formatted}{match[3]}</span>
         </span>
     );
