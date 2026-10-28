@@ -44,10 +44,19 @@ export default function Site({ children }) {
     return (
         <div className="flex min-h-screen flex-col">
             <div className="fixed inset-x-0 top-0 z-50 h-1 bg-teal" />
-            {site.preview && (
+            {site.preview === 'editor' && (
                 <a href="/admin" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-night px-5 py-2.5 text-sm text-white shadow-lg ring-1 ring-white/20 hover:bg-teal-ink">
-                    Preview mode: the public sees Home, Contact and Privacy only · Back to admin
+                    Preview mode: drafts shown{site.fullSite && !site.launched ? '; the public sees Home, Contact and Privacy only' : ''} · Back to admin
                 </a>
+            )}
+            {site.preview === 'client' && (
+                <div role="note" className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-[980px] flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-night px-5 py-3.5 text-sm leading-snug text-white shadow-lg ring-1 ring-white/20">
+                    <p className="min-w-0 flex-[1_1_420px]">
+                        <strong className="font-bold text-teal-accent">Preview for review.</strong>{' '}
+                        A working draft, not yet public. Notes in [brackets] mark details still being confirmed; cases marked Draft await client clearance.
+                    </p>
+                    <a href="/preview/exit" className="shrink-0 font-semibold text-teal-accent underline-offset-4 hover:underline">Exit preview</a>
+                </div>
             )}
             <header className={`fixed inset-x-0 top-1 z-40 transition-colors duration-300 ${solid ? 'border-b border-teal-light bg-white/95 backdrop-blur' : 'bg-transparent'}`}>
                 <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-6 px-4 py-5 sm:px-10">

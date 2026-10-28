@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,10 @@ Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
 Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 Route::get('/privacy', [SiteController::class, 'privacy'])->name('privacy');
 Route::get('/sitemap.xml', SitemapController::class);
+
+// Client demo: a signed, expiring link from /admin turns on preview for that browser.
+Route::get('/preview', [PreviewController::class, 'start'])->middleware('signed:relative')->name('preview.start');
+Route::get('/preview/exit', [PreviewController::class, 'exit'])->name('preview.exit');
 
 // Interim mode (Blueprint Scenario C): only Home + Contact live until content is ready.
 Route::middleware('launch')->group(function () {

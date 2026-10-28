@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { CountUp, Reveal } from '../../Components/Motion';
+import { DraftTag } from '../../Components/Ui';
 import VideoEmbed from '../../Components/VideoEmbed';
 import { Arrow } from '../../Layouts/Site';
 
@@ -20,6 +21,7 @@ export default function WorkShow({ case: c, related }) {
                 <p className="text-sm text-muted">
                     <Link href="/work" className="hover:text-teal-ink">Work</Link>
                     {c.sectors.length > 0 && <> / {c.sectors.map((s) => s.name).join(' · ')}</>}
+                    {c.is_draft && <DraftTag className="ml-3 align-middle" />}
                 </p>
                 <div className="mt-7 flex flex-wrap items-end justify-between gap-10">
                     <h1 className="max-w-[980px] text-[clamp(44px,6vw,92px)] font-bold leading-[0.98] tracking-[-0.03em] text-night">{c.event}</h1>

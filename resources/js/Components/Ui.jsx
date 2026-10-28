@@ -50,11 +50,17 @@ export function ImageZone({ label, dark = false, className = '' }) {
 }
 
 /** Photo card used by Work, Services and related-work rows. */
+/** Marks unpublished cases in preview, so a client demo never mistakes a draft for live work. */
+export function DraftTag({ className = '' }) {
+    return <span className={`inline-block rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-amber-900 ${className}`}>Draft</span>;
+}
+
 export function CaseCard({ item, Wrapper }) {
     const W = Wrapper;
     return (
         <W href={`/work/${item.slug}`} className="group flex flex-col gap-4 text-night">
-            <div className="aspect-[4/3] overflow-hidden bg-night">
+            <div className="relative aspect-[4/3] overflow-hidden bg-night">
+                {item.is_draft && <DraftTag className="absolute left-3 top-3 z-10" />}
                 {item.hero_image && <img src={img(item.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
             </div>
             <p className="text-sm text-muted">{[item.client, item.year].filter(Boolean).join(' · ')}</p>

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Setting;
+use App\Support\Preview;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -15,10 +16,11 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'site' => fn () => [
-                // Signed-in editors see the whole site (nav + all pages) while the public
-                // still gets interim mode; `preview` drives the banner that says so.
-                'fullSite' => (bool) config('omnispace.full_site') || (bool) $request->user(),
-                'preview' => ! config('omnispace.full_site') && (bool) $request->user(),
+                // Editors and clients with a preview link see the whole site, drafts included,
+                // while the public still gets interim mode; `preview` ('editor'|'client') drives the banner.
+                'fullSite' => (bool) config('omnispace.full_site') || Preview::active(),
+                'preview' => Preview::mode(),
+                'launched' => (bool) config('omnispace.full_site'),
                 'address' => Setting::get('address'),
                 'email' => Setting::get('email'),
                 'phones' => Setting::get('phones', []),

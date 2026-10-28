@@ -77,7 +77,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                         </div>
                     </div>
                     <Reveal className="min-w-0 flex-[1_1_480px] lg:pt-12">
-                        <Badge>Lead case · {lead.year}</Badge>
+                        <Badge>Lead case · {lead.year}{lead.is_draft && ' · Draft'}</Badge>
                         <h2 className="text-[clamp(40px,4.4vw,64px)] font-bold leading-[1.02] tracking-[-0.025em] text-night">{lead.event}</h2>
                         {lead.context && <p className="mt-7 text-[21px] leading-[1.55]">{lead.context}</p>}
                         {lead.metrics?.length > 0 && (

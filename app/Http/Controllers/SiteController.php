@@ -19,7 +19,7 @@ class SiteController extends Controller
 {
     public function home(): Response
     {
-        $cases = CaseStudy::published()->orderBy('sort');
+        $cases = CaseStudy::viewable()->orderBy('sort');
 
         return $this->page('Home', [
             // Hero still + optional muted film (YouTube/Vimeo), and the "Owned, not hired" band, all editable in /admin settings.
@@ -29,8 +29,8 @@ class SiteController extends Controller
                 'ownedImage' => Setting::get('home_owned_image'),
             ],
             'stats' => Stat::visible()->limit(6)->get(['value', 'label']), // §6.2: six tiles
-            'lead' => (clone $cases)->where('is_lead', true)->first(['title', 'slug', 'event', 'year', 'hero_image', 'context', 'metrics']),
-            'featured' => (clone $cases)->where('is_featured', true)->where('is_lead', false)->limit(3)->get(['title', 'slug', 'client', 'event', 'year', 'hero_image']),
+            'lead' => (clone $cases)->where('is_lead', true)->first(['title', 'slug', 'event', 'year', 'hero_image', 'context', 'metrics', 'permission_on_file', 'published_at'])?->append('is_draft'),
+            'featured' => (clone $cases)->where('is_featured', true)->where('is_lead', false)->limit(3)->get(['title', 'slug', 'client', 'event', 'year', 'hero_image', 'permission_on_file', 'published_at'])->append('is_draft'),
             'logos' => ClientLogo::onWall()->get(['name', 'logo']),
             'services' => Service::orderBy('sort')->get(['name', 'slug', 'door_copy', 'hero_image']),
         ], Seo::meta('Home', 'OmniSpace 3D conceives, plans and runs Kenya’s most complex events — on infrastructure we own. Heads-of-state summits, international conferences, exhibitions.'));
@@ -39,9 +39,9 @@ class SiteController extends Controller
     public function work(): Response
     {
         return $this->page('Work/Index', [
-            'cases' => CaseStudy::published()->with('sectors:id,slug', 'services:id,slug')
+            'cases' => CaseStudy::viewable()->with('sectors:id,slug', 'services:id,slug')
                 ->orderByDesc('is_lead')->orderBy('sort')
-                ->get(['id', 'title', 'slug', 'client', 'event', 'year', 'hero_image']),
+                ->get(['id', 'title', 'slug', 'client', 'event', 'year', 'hero_image', 'permission_on_file', 'published_at'])->append('is_draft'),
             'sectors' => Sector::orderBy('sort')->get(['name', 'slug']),
             'services' => Service::orderBy('sort')->get(['name', 'slug']),
         ], Seo::meta('Work', 'Judge us by the rooms we’ve built — case studies from UN summits, international conferences and Kenya’s largest public events.'));
@@ -49,7 +49,7 @@ class SiteController extends Controller
 
     public function caseStudy(CaseStudy $caseStudy): Response
     {
-        abort_unless(CaseStudy::published()->whereKey($caseStudy->id)->exists(), 404);
+        abort_unless(CaseStudy::viewable()->whereKey($caseStudy->id)->exists(), 404);
 
         $caseStudy->load('images', 'services:id,name,slug', 'sectors:id,name,slug');
 
@@ -58,10 +58,10 @@ class SiteController extends Controller
                 'title', 'slug', 'client', 'event', 'year', 'hero_image', 'hero_photographer_credit',
                 'hero_video_url', 'context', 'brief', 'delivered', 'delivery_steps', 'metrics', 'safety_line',
                 'images', 'services', 'sectors',
-            ]) + ['testimonial' => $caseStudy->publicTestimonial()],
-            'related' => CaseStudy::published()->whereKeyNot($caseStudy->id)
+            ]) + ['testimonial' => $caseStudy->publicTestimonial(), 'is_draft' => $caseStudy->is_draft],
+            'related' => CaseStudy::viewable()->whereKeyNot($caseStudy->id)
                 ->whereHas('services', fn ($q) => $q->whereIn('services.id', $caseStudy->services->pluck('id')))
-                ->limit(3)->get(['title', 'slug', 'client', 'hero_image']),
+                ->limit(3)->get(['title', 'slug', 'client', 'hero_image', 'permission_on_file', 'published_at'])->append('is_draft'),
         ], Seo::meta(
             $caseStudy->title,
             $caseStudy->seo_description ?? str($caseStudy->context)->limit(155)->toString(),
@@ -89,7 +89,7 @@ class SiteController extends Controller
     {
         return $this->page('Services/Show', [
             'service' => $service,
-            'cases' => $service->caseStudies()->published()->limit(3)->get(['title', 'slug', 'client', 'event', 'year', 'hero_image']),
+            'cases' => $service->caseStudies()->viewable()->limit(3)->get(['title', 'slug', 'client', 'event', 'year', 'hero_image', 'permission_on_file', 'published_at'])->append('is_draft'),
             'others' => Service::whereKeyNot($service->id)->orderBy('sort')->get(['name', 'slug', 'door_copy']),
             'index' => Service::orderBy('sort')->pluck('id')->search($service->id) + 1,
         ], Seo::meta($service->name, $service->door_copy));

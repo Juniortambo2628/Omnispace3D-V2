@@ -101,10 +101,10 @@ class BriefRulesTest extends TestCase
     public function test_signed_in_editors_preview_the_full_site_in_interim_mode(): void
     {
         config(['omnispace.full_site' => false]);
-        $this->get('/')->assertInertia(fn ($page) => $page->where('site.fullSite', false)->where('site.preview', false));
+        $this->get('/')->assertInertia(fn ($page) => $page->where('site.fullSite', false)->where('site.preview', null));
 
         $this->actingAs(\App\Models\User::factory()->create());
-        $this->get('/')->assertInertia(fn ($page) => $page->where('site.fullSite', true)->where('site.preview', true));
+        $this->get('/')->assertInertia(fn ($page) => $page->where('site.fullSite', true)->where('site.preview', 'editor'));
         $this->get('/work')->assertOk();
     }
 }
