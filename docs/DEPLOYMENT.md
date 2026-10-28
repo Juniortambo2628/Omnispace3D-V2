@@ -54,6 +54,7 @@ cPanel locks the primary domain's document root to `public_html`, and on this ac
    | `GA4_ID`, `TURNSTILE_SITE_KEY` | empty |
 
 6. **First deploy:** Actions › CI / Deploy › Run workflow. Pick the branch and tick **both** boxes: *run_seeder* and *link_public_html*.
+   After launch, never tick *run_seeder* again: it resets stats, service copy and Site Settings. To load new draft case copy, tick *seed_case_copy* instead. It fills only blank case fields.
    - Set `DEPLOY_PATH` as an **absolute** path (leading `/`, e.g. `/home2/omnispac/omnispace3d-app`). A relative value is resolved against the home folder.
 7. **Admin login:** in cPanel › Terminal, run:
    ```

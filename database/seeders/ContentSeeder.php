@@ -58,8 +58,7 @@ class ContentSeeder extends Seeder
             Stat::updateOrCreate(['label' => $label], compact('value', 'source', 'verified') + ['sort' => $i]);
         }
 
-        // §8.1 — the nine launch cases. Unpublished until cleared. Draft copy v1 fills empty fields only.
-        $copy = require __DIR__.'/data/case-copy.php';
+        // §8.1 — the nine launch cases. Unpublished until cleared.
         $gov = $sectors['Government & Multilateral'];
         foreach ([
             ['Kaoun International — GITEX Africa / AI Everything Kenya, 2026', 'Kaoun International (DWTC)', 'GITEX Africa / AI Everything Kenya', 2026, 1, true, [$sectors['Exhibitions & Trade']], ['Event Infrastructure at Scale', 'Exhibitions & Custom Stands'], [['12,000+', 'delegates'], ['100+', 'countries']]],
@@ -77,7 +76,6 @@ class ContentSeeder extends Seeder
                 'tier' => $tier, 'is_lead' => $lead, 'is_featured' => $i < 6, 'sort' => $i,
                 'metrics' => array_map(fn ($m) => ['value' => $m[0], 'label' => $m[1]], $metrics),
             ]);
-            $this->fillCopy($case, $copy[$client] ?? []);
             $case->sectors()->sync(collect($caseSectors)->pluck('id'));
             $case->services()->sync($services->only($caseServices)->pluck('id'));
         }
@@ -183,26 +181,9 @@ class ContentSeeder extends Seeder
         ] as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
-    }
 
-    /**
-     * Writes draft copy into fields that are blank, a bare [placeholder], or the old seeded
-     * GITEX one-liner — so real edits made in /admin survive a re-seed.
-     */
-    private function fillCopy(CaseStudy $case, array $copy): void
-    {
-        $superseded = ['A global organiser chose OmniSpace 3D as its Kenyan delivery partner: lead local coordinator for Dubai World Trade Centre’s Kaoun International, across two venues.'];
-
-        if (isset($copy['delivered'])) {
-            $copy['delivered'] = '<ul>'.collect($copy['delivered'])->map(fn ($item) => '<li>'.e($item).'</li>')->join('').'</ul>';
-        }
-        foreach ($copy as $field => $value) {
-            $current = trim(strip_tags((string) $case->{$field}));
-            if ($current === '' || preg_match('/^\[[^\]]*\]$/u', $current) || in_array($current, $superseded, true)) {
-                $case->{$field} = $value;
-            }
-        }
-        $case->save();
+        // Draft v1 case-study copy (fills blank fields only).
+        $this->call(CaseCopySeeder::class);
     }
 
     private function publishLogo(string $file): string

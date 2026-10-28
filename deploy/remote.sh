@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs ON the cPanel server after rsync (piped over SSH by ci-deploy.yml).
-# Usage: bash -s -- <deploy_path> <run_seeder:0|1> <link_public_html:0|1>
+# Usage: bash -s -- <deploy_path> <seed:0|1|copy> <link_public_html:0|1>  (1 = ContentSeeder, copy = CaseCopySeeder only)
 set -euo pipefail
 cd "$1"
 APP_DIR="$(pwd -P)"
@@ -34,6 +34,7 @@ chmod -R ug+rwX storage bootstrap/cache
 "$PHP" artisan migrate --force
 "$PHP" artisan optimize:clear
 if [ "$SEED" = "1" ]; then "$PHP" artisan db:seed --class=Database\\Seeders\\ContentSeeder --force; fi
+if [ "$SEED" = "copy" ]; then "$PHP" artisan db:seed --class=Database\\Seeders\\CaseCopySeeder --force; fi
 [ -L public/storage ] || "$PHP" artisan storage:link
 "$PHP" artisan optimize
 "$PHP" artisan filament:optimize
