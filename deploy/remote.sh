@@ -29,8 +29,10 @@ fi
 mkdir -p storage/app/public storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
 
-"$PHP" artisan optimize:clear
+# File-based clears only: the database cache table may not exist until migrate has run.
+"$PHP" artisan config:clear
 "$PHP" artisan migrate --force
+"$PHP" artisan optimize:clear
 if [ "$SEED" = "1" ]; then "$PHP" artisan db:seed --class=Database\\Seeders\\ContentSeeder --force; fi
 [ -L public/storage ] || "$PHP" artisan storage:link
 "$PHP" artisan optimize

@@ -97,7 +97,12 @@ jobs:
 
       - name: Migrate, cache, link
         run: |
-          $SSH "$TARGET" "bash -s -- '${{ secrets.DEPLOY_PATH }}' '${{ inputs.run_seeder && '1' || '0' }}' '${{ inputs.link_public_html && '1' || '0' }}'" < deploy/remote.sh
+          set -o pipefail
+          # On failure, surface the server output as an annotation (readable via the checks API).
+          if ! $SSH "$TARGET" "bash -s -- '${{ secrets.DEPLOY_PATH }}' '${{ inputs.run_seeder && '1' || '0' }}' '${{ inputs.link_public_html && '1' || '0' }}'" < deploy/remote.sh 2>&1 | tee remote.log; then
+            echo "::error title=remote.sh failed::$(tail -30 remote.log | sed -e 's/%/%25/g' -e 's/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
 
       - name: Smoke test
         if: ${{ inputs.link_public_html || github.event_name == 'push' }}
