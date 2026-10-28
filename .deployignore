@@ -7,3 +7,8 @@ storage/logs/*
 storage/framework/sessions/*
 tests
 docs
+public/storage
+public/hot
+database/database.sqlite
+bootstrap/cache/*.php
+deploy

@@ -5,7 +5,20 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      run_seeder:
+        description: 'Seed starter content (ContentSeeder) — first deploy only'
+        type: boolean
+        default: false
+      link_public_html:
+        description: 'Point public_html at the app (backs up the old public_html) — first deploy only'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -22,10 +35,15 @@ jobs:
       - run: php artisan test
 
   # Builds vendor/ + public/build in CI, so the cPanel host needs no Composer or Node.
+  # Runs on pushes to main, or by hand (Actions > CI / Deploy > Run workflow) from any branch.
   deploy:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    env:
+      SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+      TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+      HAS_DB_SECRETS: ${{ secrets.DB_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -35,17 +53,51 @@ jobs:
       - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
       - run: npm ci && npm run build
 
-      - name: Rsync to cPanel
+      - name: SSH setup
         env:
           SSH_KEY: ${{ secrets.SSH_KEY }}
         run: |
-          mkdir -p ~/.ssh && echo "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
-          ssh-keyscan -p "${{ secrets.SSH_PORT || 22 }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
-          rsync -az --exclude-from=.deployignore \
-            -e "ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT || 22 }}" \
-            ./ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.DEPLOY_PATH }}/"
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          echo "SSH=ssh -i $HOME/.ssh/id_deploy -p $SSH_PORT -o BatchMode=yes" >> "$GITHUB_ENV"
 
-      - name: Migrate + cache
+      # .env is rendered from secrets/variables and uploaded as .env.incoming; remote.sh swaps it in
+      # and keeps the server's APP_KEY. Skipped when DB_PASSWORD isn't set (a hand-made .env stays).
+      - name: Render production .env
+        if: env.HAS_DB_SECRETS == 'true'
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://omnispace3d.com' }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          MAIL_HOST: ${{ vars.MAIL_HOST || 'mail.omnispace3d.com' }}
+          MAIL_USERNAME: ${{ vars.MAIL_USERNAME || 'info@omnispace3d.com' }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_TO: ${{ vars.MAIL_TO || 'info@omnispace3d.com' }}
+          LAUNCH_FULL_SITE: ${{ vars.LAUNCH_FULL_SITE || 'false' }}
+          GA4_ID: ${{ vars.GA4_ID }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
         run: |
-          ssh -i ~/.ssh/id_deploy -p "${{ secrets.SSH_PORT || 22 }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
-            "cd ${{ secrets.DEPLOY_PATH }} && php artisan migrate --force && php artisan storage:link || true && php artisan optimize && php artisan filament:optimize"
+          envsubst < deploy/env.production.template > .env.incoming
+          grep -q '^DB_PASSWORD=""$' .env.incoming && { echo "DB_PASSWORD rendered empty" >&2; exit 1; } || true
+
+      - name: Upload
+        run: |
+          $SSH "$TARGET" "mkdir -p '${{ secrets.DEPLOY_PATH }}'"
+          rsync -az --exclude-from=.deployignore -e "$SSH" ./ "$TARGET:${{ secrets.DEPLOY_PATH }}/"
+          if [ -f .env.incoming ]; then
+            rsync -a --chmod=F600 -e "$SSH" .env.incoming "$TARGET:${{ secrets.DEPLOY_PATH }}/.env.incoming"
+          fi
+
+      - name: Migrate, cache, link
+        run: |
+          $SSH "$TARGET" "bash -s -- '${{ secrets.DEPLOY_PATH }}' '${{ inputs.run_seeder && '1' || '0' }}' '${{ inputs.link_public_html && '1' || '0' }}'" < deploy/remote.sh
+
+      - name: Smoke test
+        if: ${{ inputs.link_public_html || github.event_name == 'push' }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "${{ vars.APP_URL || 'https://omnispace3d.com' }}/")
+          echo "Homepage returned $code"
+          [ "$code" = "200" ]
