@@ -21,7 +21,12 @@ cPanel locks the **primary domain's** document root to `public_html`. The Domain
    - Create a database, for example `<cpaneluser>_omni`.
    - Create a user with a strong password.
    - Add the user to the database with **All Privileges**.
-3. **Mailbox:** make sure `info@omnispace3d.com` exists (cPanel › Email Accounts). Its password is `MAIL_PASSWORD`.
+3. **Mail (domain mail is on Google Workspace):**
+   - Every enquiry is saved and listed in `/admin › Enquiries`, so email is a notification only.
+   - With no `MAIL_PASSWORD`, the site sends through the server's own mail (from `noreply@omnispace3d.com`).
+   - cPanel › **Email Routing** › `omnispace3d.com` › **Remote Mail Exchanger**. This hands mail for `@omnispace3d.com` to Google instead of a non-existent local mailbox.
+   - DNS: the domain's SPF record must also allow Bluehost, e.g. `v=spf1 include:_spf.google.com include:bluehost.com ~all`.
+   - Optional, later: a Workspace admin creates an **App Password** for `info@omnispace3d.com`. Add it as the `MAIL_PASSWORD` secret and the site switches to Google SMTP.
 4. **GitHub secrets** (repo › Settings › Secrets and variables › Actions › *Secrets*):
 
    | Secret | Value |
@@ -30,7 +35,7 @@ cPanel locks the **primary domain's** document root to `public_html`. The Domain
    | `DB_DATABASE` | e.g. `<cpaneluser>_omni` (with the cPanel prefix) |
    | `DB_USERNAME` | e.g. `<cpaneluser>_omniuser` |
    | `DB_PASSWORD` | the database user's password |
-   | `MAIL_PASSWORD` | the `info@omnispace3d.com` mailbox password |
+   | `MAIL_PASSWORD` | optional: Google Workspace App Password for `info@omnispace3d.com` |
    | `TURNSTILE_SECRET` | optional: Cloudflare Turnstile secret key |
 
 5. **GitHub variables** (same page, *Variables* tab). All are optional; the defaults are shown.
@@ -39,7 +44,7 @@ cPanel locks the **primary domain's** document root to `public_html`. The Domain
    |---|---|
    | `APP_URL` | `https://omnispace3d.com` |
    | `LAUNCH_FULL_SITE` | `false` (interim mode: Home, Contact and Privacy only) |
-   | `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_TO` | `mail.omnispace3d.com` / `info@omnispace3d.com` / `info@omnispace3d.com` |
+   | `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_TO` | `smtp.gmail.com` / `info@omnispace3d.com` / `info@omnispace3d.com` |
    | `GA4_ID`, `TURNSTILE_SITE_KEY` | empty |
 
 6. **First deploy:** Actions › CI / Deploy › Run workflow. Pick the branch and tick **both** boxes: *run_seeder* and *link_public_html*.

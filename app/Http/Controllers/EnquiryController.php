@@ -27,12 +27,18 @@ class EnquiryController extends Controller
 
         $enquiry = Enquiry::create($data);
 
-        Mail::raw(
-            collect($data)->map(fn ($v, $k) => ucfirst($k).': '.$v)->implode("\n"),
-            fn ($m) => $m->to(config('omnispace.mail_to'))
-                ->replyTo($enquiry->email, $enquiry->name)
-                ->subject('['.Enquiry::ROUTES[$enquiry->route].'] '.$enquiry->name.' — omnispace3d.com'),
-        );
+        // The enquiry is already saved (and listed in /admin), so a mail failure must not
+        // lose it or show the visitor an error.
+        try {
+            Mail::raw(
+                collect($data)->map(fn ($v, $k) => ucfirst($k).': '.$v)->implode("\n"),
+                fn ($m) => $m->to(config('omnispace.mail_to'))
+                    ->replyTo($enquiry->email, $enquiry->name)
+                    ->subject('['.Enquiry::ROUTES[$enquiry->route].'] '.$enquiry->name.' — omnispace3d.com'),
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return back()->with('success', 'Thank you — we’ll be in touch shortly.');
     }

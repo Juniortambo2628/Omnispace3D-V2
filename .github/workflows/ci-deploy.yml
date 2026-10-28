@@ -71,9 +71,13 @@ jobs:
           DB_DATABASE: ${{ secrets.DB_DATABASE }}
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          MAIL_HOST: ${{ vars.MAIL_HOST || 'mail.omnispace3d.com' }}
+          # Mail is on Google Workspace. With no MAIL_PASSWORD the site uses the server's sendmail
+          # (from noreply@); add a Workspace App Password as MAIL_PASSWORD to switch to Google SMTP.
+          MAIL_MAILER: ${{ secrets.MAIL_PASSWORD != '' && 'smtp' || 'sendmail' }}
+          MAIL_HOST: ${{ vars.MAIL_HOST || 'smtp.gmail.com' }}
           MAIL_USERNAME: ${{ vars.MAIL_USERNAME || 'info@omnispace3d.com' }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_FROM_ADDRESS: ${{ secrets.MAIL_PASSWORD != '' && (vars.MAIL_USERNAME || 'info@omnispace3d.com') || 'noreply@omnispace3d.com' }}
           MAIL_TO: ${{ vars.MAIL_TO || 'info@omnispace3d.com' }}
           LAUNCH_FULL_SITE: ${{ vars.LAUNCH_FULL_SITE || 'false' }}
           GA4_ID: ${{ vars.GA4_ID }}

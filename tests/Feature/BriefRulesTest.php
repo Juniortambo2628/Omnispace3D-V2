@@ -87,4 +87,14 @@ class BriefRulesTest extends TestCase
         ])->assertRedirect();
         $this->assertDatabaseHas('enquiries', ['email' => 't@example.com', 'route' => 'new-business']);
     }
+
+    public function test_enquiry_is_kept_when_mail_fails(): void
+    {
+        \Illuminate\Support\Facades\Mail::shouldReceive('raw')->andThrow(new \RuntimeException('SMTP down'));
+
+        $this->post('/contact', [
+            'route' => 'general', 'name' => 'Test', 'email' => 'm@example.com', 'note' => 'Hello',
+        ])->assertRedirect()->assertSessionHas('success');
+        $this->assertDatabaseHas('enquiries', ['email' => 'm@example.com']);
+    }
 }
