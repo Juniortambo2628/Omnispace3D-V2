@@ -59,6 +59,11 @@ class CaseStudyForm
                 RichEditor::make('delivered')->label('What OmniSpace 3D delivered')
                     ->toolbarButtons(['bold', 'italic', 'bulletList', 'orderedList', 'link'])
                     ->helperText('With quantities: sqm, pax, screens, interpretation channels, build days, crew.'),
+                Repeater::make('delivery_steps')->label('Delivery steps (numbered on the page)')->schema([
+                    TextInput::make('title')->required()->placeholder('Build'),
+                    Textarea::make('body')->required()->rows(2)->rule(new ScaleOnly),
+                ])->columns(2)->maxItems(8)->reorderable()->collapsible()
+                    ->helperText('Brief → design → build → technical production → show-calling → derig. Quantities, never contract values.'),
             ]),
 
             Section::make('5 · Metrics panel')->columnSpan(2)->schema([

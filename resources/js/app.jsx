@@ -1,5 +1,5 @@
 import '../css/app.css';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import Site from './Layouts/Site';
 
@@ -16,5 +16,9 @@ createInertiaApp({
     setup({ el, App, props }) {
         createRoot(el).render(<App {...props} />);
     },
-    progress: { color: '#0A9696' },
+    // The gem loader in Layouts/Site replaces Inertia's progress bar.
+    progress: false,
 });
+
+// Scroll to top on page visits (the layout persists between pages).
+router.on('navigate', () => window.scrollTo({ top: 0 }));

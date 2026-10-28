@@ -22,3 +22,12 @@
     --color-muted: #6E6E6E;
     --color-charcoal: #333333;
 }
+
+/* Gem loader: facets pulse in turn (Components/Motion.jsx). */
+@keyframes facet { 0%, 100% { opacity: 1 } 50% { opacity: 0.25 } }
+.gem-loader polygon { animation: facet 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    .gem-loader polygon { animation: none; }
+    html:focus-within { scroll-behavior: auto; }
+}

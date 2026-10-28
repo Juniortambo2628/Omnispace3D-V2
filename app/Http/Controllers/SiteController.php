@@ -7,6 +7,7 @@ use App\Models\ClientLogo;
 use App\Models\GalleryItem;
 use App\Models\Sector;
 use App\Models\Service;
+use App\Models\Setting;
 use App\Models\Stat;
 use App\Models\TeamMember;
 use App\Models\Testimonial;
@@ -21,11 +22,17 @@ class SiteController extends Controller
         $cases = CaseStudy::published()->orderBy('sort');
 
         return $this->page('Home', [
+            // Hero still + optional muted film (YouTube/Vimeo), and the "Owned, not hired" band, all editable in /admin settings.
+            'hero' => [
+                'image' => Setting::get('home_hero_image'),
+                'videoUrl' => Setting::get('home_hero_video_url'),
+                'ownedImage' => Setting::get('home_owned_image'),
+            ],
             'stats' => Stat::visible()->limit(6)->get(['value', 'label']), // §6.2: six tiles
-            'lead' => (clone $cases)->where('is_lead', true)->first(),
-            'featured' => (clone $cases)->where('is_featured', true)->where('is_lead', false)->limit(3)->get(),
+            'lead' => (clone $cases)->where('is_lead', true)->first(['title', 'slug', 'event', 'year', 'hero_image', 'context', 'metrics']),
+            'featured' => (clone $cases)->where('is_featured', true)->where('is_lead', false)->limit(3)->get(['title', 'slug', 'client', 'event', 'year', 'hero_image']),
             'logos' => ClientLogo::onWall()->get(['name', 'logo']),
-            'services' => Service::orderBy('sort')->get(['name', 'slug', 'door_copy']),
+            'services' => Service::orderBy('sort')->get(['name', 'slug', 'door_copy', 'hero_image']),
         ], Seo::meta('Home', 'OmniSpace 3D conceives, plans and runs Kenya’s most complex events — on infrastructure we own. Heads-of-state summits, international conferences, exhibitions.'));
     }
 
@@ -49,7 +56,7 @@ class SiteController extends Controller
         return $this->page('Work/Show', [
             'case' => $caseStudy->only([
                 'title', 'slug', 'client', 'event', 'year', 'hero_image', 'hero_photographer_credit',
-                'hero_video_url', 'context', 'brief', 'delivered', 'metrics', 'safety_line',
+                'hero_video_url', 'context', 'brief', 'delivered', 'delivery_steps', 'metrics', 'safety_line',
                 'images', 'services', 'sectors',
             ]) + ['testimonial' => $caseStudy->publicTestimonial()],
             'related' => CaseStudy::published()->whereKeyNot($caseStudy->id)

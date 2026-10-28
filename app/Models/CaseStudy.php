@@ -13,6 +13,7 @@ class CaseStudy extends Model
 
     protected $casts = [
         'metrics' => 'array',
+        'delivery_steps' => 'array',
         'is_lead' => 'boolean',
         'is_featured' => 'boolean',
         'testimonial_cleared' => 'boolean',

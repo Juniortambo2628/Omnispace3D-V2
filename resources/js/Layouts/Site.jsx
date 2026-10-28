@@ -1,44 +1,94 @@
-import { Link, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { GemLoader } from '../Components/Motion';
 
 const NAV = [
     ['Work', '/work'],
     ['Services', '/services'],
     ['Safety & Standards', '/safety-and-standards'],
     ['About', '/about'],
-    ['Contact', '/contact'],
 ];
+
+/** Shows the gem only for visits slower than 250ms, so fast pages never flash it. */
+function usePageLoading() {
+    const [loading, setLoading] = useState(false);
+    useEffect(() => {
+        let timer;
+        const offStart = router.on('start', () => { timer = setTimeout(() => setLoading(true), 250); });
+        const offFinish = router.on('finish', () => { clearTimeout(timer); setLoading(false); });
+        return () => { offStart(); offFinish(); clearTimeout(timer); };
+    }, []);
+    return loading;
+}
 
 export default function Site({ children }) {
     const { site } = usePage().props;
+    const { component } = usePage();
+    const overHero = component === 'Home'; // transparent nav over the full-bleed hero
     const [open, setOpen] = useState(false);
-    const nav = site.fullSite ? NAV : NAV.filter(([, href]) => href === '/contact');
+    const [scrolled, setScrolled] = useState(false);
+    const loading = usePageLoading();
+    const nav = site.fullSite ? NAV : [];
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 40);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    useEffect(() => setOpen(false), [component]);
+
+    const solid = !overHero || scrolled || open;
 
     return (
         <div className="flex min-h-screen flex-col">
-            <header className="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-                    <Link href="/" className="flex items-center gap-2" aria-label="OmniSpace 3D — home">
-                        <img src="/logo.svg" alt="OmniSpace 3D" className="h-9 w-auto" />
+            <div className="fixed inset-x-0 top-0 z-50 h-1 bg-teal" />
+            <header className={`fixed inset-x-0 top-1 z-40 transition-colors duration-300 ${solid ? 'border-b border-teal-light bg-white/95 backdrop-blur' : 'bg-transparent'}`}>
+                <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-6 px-4 py-5 sm:px-10">
+                    <Link href="/" aria-label="OmniSpace 3D — home">
+                        <img src={solid ? '/brand/logo-horizontal.svg' : '/brand/logo-horizontal-white.svg'} alt="OmniSpace 3D" className="h-8 w-auto sm:h-9" />
                     </Link>
-                    <nav className="hidden gap-8 text-sm font-medium md:flex">
+                    <nav aria-label="Main" className="hidden items-center gap-9 text-[15px] font-medium lg:flex">
                         {nav.map(([label, href]) => (
-                            <Link key={href} href={href} className="hover:text-teal">{label}</Link>
+                            <Link key={href} href={href} className={solid ? 'text-ink hover:text-teal' : 'text-white hover:text-teal-light'}>{label}</Link>
                         ))}
+                        <Link href="/contact" className={`rounded-full px-5 py-3 font-semibold ${solid ? 'bg-teal text-white hover:bg-teal-dark' : 'bg-white text-night hover:bg-teal-light'}`}>
+                            Start a conversation
+                        </Link>
                     </nav>
-                    <button className="md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">☰</button>
+                    <button
+                        className={`flex h-11 w-11 items-center justify-center lg:hidden ${solid ? 'text-ink' : 'text-white'}`}
+                        onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'}
+                    >
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+                        </svg>
+                    </button>
                 </div>
                 {open && (
-                    <nav className="flex flex-col gap-4 border-t px-4 py-4 md:hidden">
-                        {nav.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+                    <nav aria-label="Mobile" className="flex flex-col gap-1 border-t border-teal-light bg-white px-4 pb-6 pt-2 lg:hidden">
+                        {nav.map(([label, href]) => <Link key={href} href={href} className="py-3 text-lg text-ink">{label}</Link>)}
+                        <Link href="/contact" className="mt-2 rounded-full bg-teal px-5 py-3 text-center font-semibold text-white">Start a conversation</Link>
                     </nav>
                 )}
             </header>
 
-            <main className="flex-1">{children}</main>
+            <main className={`flex-1 ${overHero ? '' : 'pt-[84px]'}`}>{children}</main>
 
             <CtaBand />
             <Footer site={site} />
+
+            <AnimatePresence>
+                {loading && (
+                    <motion.div
+                        className="fixed inset-0 z-[60] flex items-center justify-center bg-white/70 backdrop-blur-sm"
+                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                    >
+                        <GemLoader size={56} />
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
@@ -47,35 +97,55 @@ export default function Site({ children }) {
 export function CtaBand() {
     return (
         <section className="bg-teal text-white">
-            <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-12 sm:px-6 md:flex-row md:items-center">
-                <p className="text-2xl font-bold">Planning something complex? Start a conversation.</p>
-                <Link href="/contact" className="rounded-full bg-white px-6 py-3 font-semibold text-teal">Start a conversation</Link>
+            <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-10 px-4 py-24 sm:px-10 md:flex-row md:items-end">
+                <h2 className="max-w-[820px] text-[clamp(40px,4.8vw,72px)] font-bold leading-[1.02] tracking-[-0.025em]">
+                    Planning something complex? Start a conversation.
+                </h2>
+                <Link href="/contact" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-8 py-4 text-[17px] font-bold text-teal hover:bg-teal-light">
+                    Start a conversation <Arrow />
+                </Link>
             </div>
         </section>
+    );
+}
+
+export function Arrow({ className = '' }) {
+    return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+            <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
     );
 }
 
 /** The authoritative company record on every page (§6.6). */
 function Footer({ site }) {
     return (
-        <footer className="bg-charcoal text-sm text-white/80">
-            <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
-                <div>
-                    <p className="font-bold text-white">OmniSpace 3D Events Ltd</p>
-                    <p className="mt-1">End-to-End Event Production · Your Space, Your Way</p>
-                    <p className="mt-3">{site.address?.streetAddress}, {site.address?.addressLocality}, Kenya</p>
+        <footer className="bg-night text-[15px] text-white/75">
+            <div className="mx-auto max-w-[1360px] px-4 pb-10 pt-18 sm:px-10">
+                <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <img src="/brand/logo-horizontal-white.svg" alt="OmniSpace 3D" className="h-[30px] w-auto" />
+                        <p className="mt-5 italic">Your Space, Your Way</p>
+                    </div>
+                    <div className="leading-7">
+                        <p className="font-semibold text-white">OmniSpace 3D Events Ltd</p>
+                        <p>{site.address?.streetAddress}, {site.address?.addressLocality}, Kenya</p>
+                    </div>
+                    <div className="leading-7">
+                        {site.phones?.map((p) => <p key={p}><a href={`tel:${p.replace(/\s/g, '')}`} className="hover:text-white">{p}</a></p>)}
+                        <p><a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></p>
+                    </div>
+                    <div className="leading-7">
+                        <p className="font-semibold text-white">Professional memberships</p>
+                        <p>{site.memberships?.join(' · ')}</p>
+                    </div>
                 </div>
-                <div>
-                    {site.phones?.map((p) => <p key={p}><a href={`tel:${p.replace(/\s/g, '')}`}>{p}</a></p>)}
-                    <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-                </div>
-                <div>
-                    <p className="font-semibold text-white">Professional memberships</p>
-                    <p className="mt-1">{site.memberships?.join(' · ')}</p>
-                    <p className="mt-3"><Link href="/privacy">Privacy</Link> · Photography credited on each image</p>
+                <div className="mt-14 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-6 text-[13px]">
+                    <p>© {new Date().getFullYear()} OmniSpace 3D Events Ltd · Photography credited on every image</p>
+                    <Link href="/privacy" className="hover:text-white">Privacy</Link>
                 </div>
             </div>
-            <p className="border-t border-white/10 py-4 text-center text-xs">© {new Date().getFullYear()} OmniSpace 3D Events Ltd</p>
+            <div className="h-1 bg-teal" />
         </footer>
     );
 }

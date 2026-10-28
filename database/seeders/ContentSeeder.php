@@ -111,6 +111,40 @@ class ContentSeeder extends Seeder
             ClientLogo::updateOrCreate(['name' => $name], ['is_un_agency' => true, 'sort' => 99]);
         }
 
+        // Real OmniSpace photography (own Facebook archive, July 2026 sort). Credit: OmniSpace 3D.
+        $doors = [
+            'event-management-production' => 'gitex-kenya-2026_structures_01.jpg',
+            'technical-production-av' => 'gitex-kenya-2026_av-staging_01.jpg',
+            'event-infrastructure-at-scale' => 'glass-structure-forest-aerial.jpg',
+            'exhibitions-custom-stands' => 'id4africa-2023_exhibitions_04.jpg',
+        ];
+        foreach ($doors as $slug => $file) {
+            Service::where('slug', $slug)->update(['hero_image' => $this->publishPhoto($file), 'hero_photographer_credit' => 'OmniSpace 3D']);
+        }
+
+        $heroes = [
+            'kaoun-international-gitex-africa-ai-everything-kenya-2026' => 'gitex-kenya-2026_av-staging_03.jpg',
+            'council-of-governors-devolution-conference-2025' => 'devolution-2025_site-services_01.jpg',
+        ];
+        foreach ($heroes as $slug => $file) {
+            CaseStudy::where('slug', $slug)->update(['hero_image' => $this->publishPhoto($file), 'hero_photographer_credit' => 'OmniSpace 3D']);
+        }
+
+        $gitex = CaseStudy::where('slug', 'kaoun-international-gitex-africa-ai-everything-kenya-2026')->first();
+        $gitex->context = 'A global organiser chose OmniSpace 3D as its Kenyan delivery partner: lead local coordinator for Dubai World Trade Centre’s Kaoun International, across two venues.';
+        $gitex->metrics = [...$gitex->metrics, ['value' => '2', 'label' => 'venues — KICC & Sarit Expo']];
+        $gitex->save();
+        foreach ([
+            ['gitex-kenya-2026_structures_01.jpg', 'Hall 2 entrance with the AI Everything Kenya welcome arch'],
+            ['gitex-kenya-2026_exhibitions_02.jpg', 'Media Centre with branded walls and journalists at work'],
+            ['gitex-kenya-2026_exhibitions_01.jpg', 'Workshop room built inside the hall'],
+            ['gitex-kenya-2026_av-staging_02.jpg', 'NXT stage with slatted backdrop and LED screen'],
+            ['gitex-kenya-2026_av-staging_01.jpg', 'Inclusive AI Summit stage: curved LED wall over a lit circular platform'],
+            ['gitex-kenya-2026_decor_01.jpg', 'Delegate lounge under the GITEX identity'],
+        ] as $i => [$file, $alt]) {
+            $gitex->images()->updateOrCreate(['sort' => $i], ['path' => $this->publishPhoto($file), 'alt' => $alt, 'photographer_credit' => 'OmniSpace 3D']);
+        }
+
         // §6.6 footer record. Atlanta office hidden until confirmed (open item 5).
         foreach ([
             'address' => ['streetAddress' => 'Eldama Park', 'addressLocality' => 'Nairobi', 'addressCountry' => 'KE'],
@@ -119,6 +153,8 @@ class ContentSeeder extends Seeder
             'memberships' => ['EMAK', 'MSK', 'PRSK', 'MPI'],
             'socials' => [],
             'us_office_confirmed' => false,
+            'home_hero_image' => $this->publishPhoto('glass-structure-dusk.jpg'),
+            'home_owned_image' => $this->publishPhoto('wrc-safari-rally-2025_structures_06.jpg'),
         ] as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
@@ -128,6 +164,14 @@ class ContentSeeder extends Seeder
     {
         $path = "logos/{$file}";
         Storage::disk('public')->put($path, file_get_contents(database_path("seeders/assets/clients/{$file}")));
+
+        return $path;
+    }
+
+    private function publishPhoto(string $file): string
+    {
+        $path = "seed/{$file}";
+        Storage::disk('public')->put($path, file_get_contents(database_path("seeders/assets/photos/{$file}")));
 
         return $path;
     }
