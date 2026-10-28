@@ -18,7 +18,15 @@ class GalleryItemResource extends Resource
 {
     protected static ?string $model = GalleryItem::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Proof';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Gallery';
+
+    protected static ?string $modelLabel = 'photo';
 
     public static function form(Schema $schema): Schema
     {

@@ -18,7 +18,15 @@ class CaseStudyResource extends Resource
 {
     protected static ?string $model = CaseStudy::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBriefcase;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Proof';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Case studies';
+
+    protected static ?string $modelLabel = 'case study';
 
     public static function form(Schema $schema): Schema
     {

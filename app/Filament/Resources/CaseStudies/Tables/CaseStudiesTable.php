@@ -66,6 +66,10 @@ class CaseStudiesTable
                 //
             ])
             ->recordActions([
+                // Opens the public page; while the site is in interim mode, signed-in editors see it in preview.
+                \Filament\Actions\Action::make('view')->label('View on site')
+                    ->icon(\Filament\Support\Icons\Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
+                    ->url(fn (\App\Models\CaseStudy $record) => route('work.show', $record), shouldOpenInNewTab: true),
                 EditAction::make(),
             ])
             ->toolbarActions([

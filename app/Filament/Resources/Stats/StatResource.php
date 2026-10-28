@@ -18,7 +18,15 @@ class StatResource extends Resource
 {
     protected static ?string $model = Stat::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Proof';
+
+    protected static ?int $navigationSort = 5;
+
+    protected static ?string $navigationLabel = 'By the numbers';
+
+    protected static ?string $modelLabel = 'stat';
 
     public static function form(Schema $schema): Schema
     {

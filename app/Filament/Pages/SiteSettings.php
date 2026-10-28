@@ -27,6 +27,10 @@ class SiteSettings extends Page implements HasForms
 
     protected static ?string $title = 'Site settings';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
+
+    protected static ?int $navigationSort = 1;
+
     public ?array $data = [];
 
     private const KEYS = [

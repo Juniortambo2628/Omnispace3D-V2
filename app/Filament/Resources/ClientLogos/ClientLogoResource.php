@@ -18,7 +18,15 @@ class ClientLogoResource extends Resource
 {
     protected static ?string $model = ClientLogo::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Proof';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $navigationLabel = 'Client logos';
+
+    protected static ?string $modelLabel = 'client logo';
 
     public static function form(Schema $schema): Schema
     {

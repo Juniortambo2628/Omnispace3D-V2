@@ -18,7 +18,15 @@ class TestimonialResource extends Resource
 {
     protected static ?string $model = Testimonial::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleBottomCenterText;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Proof';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $navigationLabel = 'Testimonials';
+
+    protected static ?string $modelLabel = 'testimonial';
 
     public static function form(Schema $schema): Schema
     {

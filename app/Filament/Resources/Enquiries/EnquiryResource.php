@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Enquiries;
 
-use App\Filament\Resources\Enquiries\Pages\CreateEnquiry;
 use App\Filament\Resources\Enquiries\Pages\EditEnquiry;
 use App\Filament\Resources\Enquiries\Pages\ListEnquiries;
 use App\Filament\Resources\Enquiries\Schemas\EnquiryForm;
@@ -18,7 +17,38 @@ class EnquiryResource extends Resource
 {
     protected static ?string $model = Enquiry::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInboxStack;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Inbox';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Enquiries';
+
+    protected static ?string $modelLabel = 'enquiry';
+
+    /** New (unhandled) enquiries, shown as a badge in the sidebar. */
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Enquiry::whereNull('handled_at')->count();
+
+        return $count ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'New enquiries';
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -41,7 +71,6 @@ class EnquiryResource extends Resource
     {
         return [
             'index' => ListEnquiries::route('/'),
-            'create' => CreateEnquiry::route('/create'),
             'edit' => EditEnquiry::route('/{record}/edit'),
         ];
     }

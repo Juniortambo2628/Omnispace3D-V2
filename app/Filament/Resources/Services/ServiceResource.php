@@ -18,7 +18,15 @@ class ServiceResource extends Resource
 {
     protected static ?string $model = Service::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Pages';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Services';
+
+    protected static ?string $modelLabel = 'service';
 
     public static function form(Schema $schema): Schema
     {
