@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\CaseStudy;
 use App\Models\ClientLogo;
+use App\Models\GalleryItem;
 use App\Models\Sector;
 use App\Models\Service;
 use App\Models\Setting;
@@ -143,6 +144,29 @@ class ContentSeeder extends Seeder
             ['gitex-kenya-2026_decor_01.jpg', 'Delegate lounge under the GITEX identity'],
         ] as $i => [$file, $alt]) {
             $gitex->images()->updateOrCreate(['sort' => $i], ['path' => $this->publishPhoto($file), 'alt' => $alt, 'photographer_credit' => 'OmniSpace 3D']);
+        }
+
+        // Gallery (§6.3) — the same credited photos, by type of work.
+        foreach ([
+            ['glass-structure-dusk.jpg', 'structures-tents', 'Clear-span glass structure at dusk', null],
+            ['glass-structure-forest-aerial.jpg', 'structures-tents', 'Glass structure set into forest, from the air', null],
+            ['wrc-safari-rally-2025_structures_06.jpg', 'structures-tents', 'Hospitality village beside the rally stage', 'WRC Safari Rally'],
+            ['gitex-kenya-2026_structures_01.jpg', 'structures-tents', 'Hall 2 entrance arch', 'GITEX Kenya 2026'],
+            ['gitex-kenya-2026_av-staging_03.jpg', 'av-staging', 'Main stage: curved LED wall and lit circular stage', 'GITEX Kenya 2026'],
+            ['gitex-kenya-2026_av-staging_01.jpg', 'av-staging', 'Inclusive AI Summit stage', 'GITEX Kenya 2026'],
+            ['gitex-kenya-2026_av-staging_02.jpg', 'av-staging', 'NXT stage', 'GITEX Kenya 2026'],
+            ['gitex-kenya-2026_decor_01.jpg', 'decor-furnishing', 'Delegate lounge', 'GITEX Kenya 2026'],
+            ['gitex-kenya-2026_exhibitions_01.jpg', 'exhibitions-stands', 'Workshop room built inside the hall', 'GITEX Kenya 2026'],
+            ['gitex-kenya-2026_exhibitions_02.jpg', 'exhibitions-stands', 'Media Centre', 'GITEX Kenya 2026'],
+            ['id4africa-2023_exhibitions_04.jpg', 'exhibitions-stands', 'Thales custom stand', 'ID4Africa 2023'],
+            ['id4africa-2023_exhibitions_06.jpg', 'exhibitions-stands', 'IN Groupe custom stand', 'ID4Africa 2023'],
+            ['devolution-2025_site-services_01.jpg', 'site-services', 'Conference signage on structure', 'Devolution Conference 2025'],
+        ] as $i => [$file, $category, $caption, $event]) {
+            GalleryItem::updateOrCreate(['image' => "seed/{$file}"], [
+                'category' => $category, 'caption' => $caption, 'event' => $event,
+                'photographer_credit' => 'OmniSpace 3D', 'sort' => $i,
+            ]);
+            $this->publishPhoto($file);
         }
 
         // §6.6 footer record. Atlanta office hidden until confirmed (open item 5).

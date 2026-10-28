@@ -81,7 +81,7 @@ class SiteController extends Controller
     public function services(): Response
     {
         return $this->page('Services/Index', [
-            'services' => Service::orderBy('sort')->get(['name', 'slug', 'door_copy', 'summary']),
+            'services' => Service::orderBy('sort')->get(['name', 'slug', 'door_copy', 'summary', 'hero_image']),
         ], Seo::meta('Services', 'Event management, technical production & AV, event infrastructure at scale, and exhibitions — one partner, one accountability chain.'));
     }
 
@@ -89,7 +89,9 @@ class SiteController extends Controller
     {
         return $this->page('Services/Show', [
             'service' => $service,
-            'cases' => $service->caseStudies()->published()->limit(3)->get(['title', 'slug', 'client', 'hero_image']),
+            'cases' => $service->caseStudies()->published()->limit(3)->get(['title', 'slug', 'client', 'event', 'year', 'hero_image']),
+            'others' => Service::whereKeyNot($service->id)->orderBy('sort')->get(['name', 'slug', 'door_copy']),
+            'index' => Service::orderBy('sort')->pluck('id')->search($service->id) + 1,
         ], Seo::meta($service->name, $service->door_copy));
     }
 

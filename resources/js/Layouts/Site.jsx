@@ -76,7 +76,7 @@ export default function Site({ children }) {
 
             <main className={`flex-1 ${overHero ? '' : 'pt-[84px]'}`}>{children}</main>
 
-            <CtaBand />
+            {component !== 'Contact' && <CtaBand />}
             <Footer site={site} />
 
             <AnimatePresence>
