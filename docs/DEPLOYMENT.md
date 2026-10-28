@@ -7,12 +7,18 @@ CI builds `vendor/` and `public/build/`, so the server needs neither Composer no
 ## Layout on the server
 
 ```
-~/omnispace3d/            ← DEPLOY_PATH (the Laravel app; never web-reachable)
-~/public_html  →  ~/omnispace3d/public      (symlink: the primary domain's document root)
-~/public_html_backup_<date>/                (the old Bluehost placeholder, kept)
+~/<DEPLOY_PATH>/                          ← the Laravel app (never web-reachable)
+~/public_html/                            ← omnispace3d.com's document root, AND the document roots of
+                                            many addon domains/subdomains (argenti.co.ke, silverskyevents.*,
+                                            omnishop.*, shop.*, …). NEVER move or replace it.
+~/public_html/omnispace3d-app  →  <DEPLOY_PATH>/public      (symlink)
+~/public_html/.htaccess                   ← top block "BEGIN/END OmniSpace3D app" routes only the
+                                            omnispace3d.com / www host into omnispace3d-app/
 ```
 
-cPanel locks the **primary domain's** document root to `public_html`. The Domains screen has no option to change it, so the deploy replaces `public_html` with a symlink instead. You opt into this once with **link_public_html**, and the old folder is moved to a dated backup, not deleted.
+cPanel locks the primary domain's document root to `public_html`, and on this account that folder is shared with other sites. So the app is linked in as `omnispace3d-app/`, and only the `omnispace3d.com` host is rewritten to it. The **link_public_html** option sets this up (idempotent), keeps the previous `.htaccess` as `.htaccess.before-omnispace3d-app`, and refuses to run if `public_html` isn't a real directory.
+
+> Incident, 28 Oct 2026: the first version of this step replaced `public_html` with a symlink and took down every addon domain hosted inside it, until `public_html` was restored. Don't reintroduce that approach.
 
 ## One-time setup
 
@@ -48,6 +54,7 @@ cPanel locks the **primary domain's** document root to `public_html`. The Domain
    | `GA4_ID`, `TURNSTILE_SITE_KEY` | empty |
 
 6. **First deploy:** Actions › CI / Deploy › Run workflow. Pick the branch and tick **both** boxes: *run_seeder* and *link_public_html*.
+   - Set `DEPLOY_PATH` as an **absolute** path (leading `/`, e.g. `/home2/omnispac/omnispace3d-app`). A relative value is resolved against the home folder.
 7. **Admin login:** in cPanel › Terminal, run:
    ```
    cd ~/omnispace3d && /opt/cpanel/ea-php83/root/usr/bin/php artisan make:filament-user
@@ -65,4 +72,4 @@ cPanel locks the **primary domain's** document root to `public_html`. The Domain
 - **Merging to `main` deploys.** The deploy uploads files, migrates, rebuilds caches and smoke-tests the homepage.
 - **Content is never overwritten.** Uploads live in `storage/app/public`, which the upload excludes, and the seeder only runs when ticked.
 - **Launching the full site:** set the variable `LAUNCH_FULL_SITE=true` and re-run the workflow.
-- **Rolling back:** re-run the workflow on an earlier commit. To restore the old placeholder, run `rm ~/public_html && mv ~/public_html_backup_<date> ~/public_html`.
+- **Rolling back:** re-run the workflow on an earlier commit. To take omnispace3d.com back to the old site, delete the `BEGIN/END OmniSpace3D app` block from `~/public_html/.htaccess`. Other domains are never affected.

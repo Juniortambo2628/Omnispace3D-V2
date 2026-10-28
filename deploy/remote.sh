@@ -37,20 +37,35 @@ if [ "$SEED" = "1" ]; then "$PHP" artisan db:seed --class=Database\\Seeders\\Con
 [ -L public/storage ] || "$PHP" artisan storage:link
 "$PHP" artisan optimize
 "$PHP" artisan filament:optimize
-# Primary-domain document root is fixed to ~/public_html on cPanel. Point it at the app's
-# public/ via a symlink; the old public_html (Bluehost placeholder) is kept as a dated backup.
+# omnispace3d.com's document root is ~/public_html, which on this account ALSO holds the
+# document roots of many other addon domains and subdomains. So never replace public_html:
+# link the app's public/ into it and route only the omnispace3d.com host there, via a marked
+# block at the top of public_html/.htaccess. Every other domain is untouched.
 if [ "$LINK" = "1" ]; then
     WEB="$HOME/public_html"
     case "$APP_DIR" in "$WEB"|"$WEB"/*) echo "DEPLOY_PATH must be outside public_html." >&2; exit 1;; esac
-    if [ -L "$WEB" ]; then
-        echo "public_html already links to $(readlink "$WEB")"
+    if [ -L "$WEB" ] || [ ! -d "$WEB" ]; then
+        echo "public_html is not a real directory; restore it before linking (see docs/DEPLOYMENT.md)." >&2; exit 1
+    fi
+    ln -sfn "$APP_DIR/public" "$WEB/omnispace3d-app"
+    if ! grep -q '# BEGIN OmniSpace3D app' "$WEB/.htaccess" 2>/dev/null; then
+        [ -f "$WEB/.htaccess" ] && cp "$WEB/.htaccess" "$WEB/.htaccess.before-omnispace3d-app"
+        {
+            printf '%s\n' \
+                '# BEGIN OmniSpace3D app (serves omnispace3d.com from the Laravel app)' \
+                '<IfModule mod_rewrite.c>' \
+                'RewriteEngine On' \
+                'RewriteCond %{HTTP_HOST} ^(www\.)?omnispace3d\.com$ [NC]' \
+                'RewriteCond %{REQUEST_URI} !^/omnispace3d-app/' \
+                'RewriteCond %{REQUEST_URI} !^/\.well-known/' \
+                'RewriteRule ^(.*)$ /omnispace3d-app/$1 [L]' \
+                '</IfModule>' \
+                '# END OmniSpace3D app'
+            [ -f "$WEB/.htaccess.before-omnispace3d-app" ] && cat "$WEB/.htaccess.before-omnispace3d-app"
+        } > "$WEB/.htaccess.new" && mv "$WEB/.htaccess.new" "$WEB/.htaccess"
+        echo "Routed omnispace3d.com -> $APP_DIR/public (other domains unchanged)"
     else
-        BACKUP="$HOME/public_html_backup_$(date +%Y%m%d%H%M%S)"
-        [ -e "$WEB" ] && mv "$WEB" "$BACKUP" && echo "Old public_html moved to $BACKUP"
-        # Keep AutoSSL's validation files working.
-        [ -d "$BACKUP/.well-known" ] && cp -a "$BACKUP/.well-known" public/ 2>/dev/null || true
-        ln -s "$APP_DIR/public" "$WEB"
-        echo "public_html -> $APP_DIR/public"
+        echo "omnispace3d.com routing already in place"
     fi
 fi
 
