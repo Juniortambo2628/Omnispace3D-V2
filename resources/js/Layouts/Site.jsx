@@ -45,7 +45,7 @@ export default function Site({ children }) {
         <div className="flex min-h-screen flex-col">
             <div className="fixed inset-x-0 top-0 z-50 h-1 bg-teal" />
             {site.preview && (
-                <a href="/admin" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-night px-5 py-2.5 text-sm text-white shadow-lg ring-1 ring-white/20 hover:bg-teal">
+                <a href="/admin" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-night px-5 py-2.5 text-sm text-white shadow-lg ring-1 ring-white/20 hover:bg-teal-ink">
                     Preview mode: the public sees Home, Contact and Privacy only · Back to admin
                 </a>
             )}
@@ -56,9 +56,9 @@ export default function Site({ children }) {
                     </Link>
                     <nav aria-label="Main" className="hidden items-center gap-9 text-[15px] font-medium lg:flex">
                         {nav.map(([label, href]) => (
-                            <Link key={href} href={href} className={solid ? 'text-ink hover:text-teal' : 'text-white hover:text-teal-light'}>{label}</Link>
+                            <Link key={href} href={href} className={solid ? 'text-ink hover:text-teal-ink' : 'text-white hover:text-teal-light'}>{label}</Link>
                         ))}
-                        <Link href="/contact" className={`rounded-full px-5 py-3 font-semibold ${solid ? 'bg-teal text-white hover:bg-teal-dark' : 'bg-white text-night hover:bg-teal-light'}`}>
+                        <Link href="/contact" className={`rounded-full px-5 py-3 font-semibold ${solid ? 'bg-teal-ink text-white hover:bg-teal-dark' : 'bg-white text-night hover:bg-teal-light'}`}>
                             Start a conversation
                         </Link>
                     </nav>
@@ -74,7 +74,7 @@ export default function Site({ children }) {
                 {open && (
                     <nav aria-label="Mobile" className="flex flex-col gap-1 border-t border-teal-light bg-white px-4 pb-6 pt-2 lg:hidden">
                         {nav.map(([label, href]) => <Link key={href} href={href} className="py-3 text-lg text-ink">{label}</Link>)}
-                        <Link href="/contact" className="mt-2 rounded-full bg-teal px-5 py-3 text-center font-semibold text-white">Start a conversation</Link>
+                        <Link href="/contact" className="mt-2 rounded-full bg-teal-ink px-5 py-3 text-center font-semibold text-white">Start a conversation</Link>
                     </nav>
                 )}
             </header>
@@ -101,12 +101,12 @@ export default function Site({ children }) {
 /** One CTA verb, repeated site-wide (Blueprint §5.3). */
 export function CtaBand() {
     return (
-        <section className="bg-teal text-white">
+        <section className="bg-teal-ink text-white">
             <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-10 px-4 py-24 sm:px-10 md:flex-row md:items-end">
                 <h2 className="max-w-[820px] text-[clamp(40px,4.8vw,72px)] font-bold leading-[1.02] tracking-[-0.025em]">
                     Planning something complex? Start a conversation.
                 </h2>
-                <Link href="/contact" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-8 py-4 text-[17px] font-bold text-teal hover:bg-teal-light">
+                <Link href="/contact" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-8 py-4 text-[17px] font-bold text-teal-ink hover:bg-teal-light">
                     Start a conversation <Arrow />
                 </Link>
             </div>

@@ -10,7 +10,7 @@ export default function ServiceShow({ service, cases, others, index }) {
             {/* Split hero: promise left, photograph right */}
             <header className="mx-auto flex max-w-[1360px] flex-wrap items-stretch gap-14 px-4 pb-20 pt-16 sm:px-10 sm:pt-20">
                 <Reveal className="flex min-w-0 flex-[1_1_480px] flex-col justify-end">
-                    <p className="text-sm text-muted"><Link href="/services" className="hover:text-teal">Services</Link> / 0{index}</p>
+                    <p className="text-sm text-muted"><Link href="/services" className="hover:text-teal-ink">Services</Link> / 0{index}</p>
                     <h1 className="mt-6 text-[clamp(44px,5.4vw,84px)] font-bold leading-[0.98] tracking-[-0.03em] text-night">{service.name}</h1>
                     <p className="mt-8 text-[clamp(22px,2vw,28px)] leading-[1.35] text-night">{service.door_copy}</p>
                 </Reveal>
@@ -27,19 +27,19 @@ export default function ServiceShow({ service, cases, others, index }) {
                     <div className="min-w-0 flex-[1_1_280px]"><Badge>The approach</Badge></div>
                     <Reveal className="min-w-0 flex-[3_1_640px]">
                         {service.summary && <p className="text-[clamp(24px,2.4vw,32px)] font-medium leading-[1.35] text-night">{service.summary}</p>}
-                        {service.body && <div className="prose prose-lg mt-10 max-w-[760px] prose-headings:text-night prose-a:text-teal" dangerouslySetInnerHTML={{ __html: service.body }} />}
+                        {service.body && <div className="prose prose-lg mt-10 max-w-[760px] prose-headings:text-night prose-a:text-teal-ink" dangerouslySetInnerHTML={{ __html: service.body }} />}
                     </Reveal>
                 </Section>
             )}
 
             {service.capabilities?.length > 0 && (
-                <Section className="bg-teal text-white">
+                <Section className="bg-teal-ink text-white">
                     <Badge tone="white">Owned capability</Badge>
                     <H2 className="max-w-[820px]">On systems and structures we own.</H2>
                     <ul className="mt-14 grid border-t border-white/35 sm:grid-cols-2 lg:grid-cols-3">
                         {service.capabilities.map((c, i) => (
                             <Reveal as="li" key={c} delay={(i % 3) * 0.06} className="flex gap-5 border-b border-white/35 py-7 pr-6">
-                                <span className="pt-1 text-sm font-bold text-teal-light">{String(i + 1).padStart(2, '0')}</span>
+                                <span className="pt-1 text-sm font-bold text-white">{String(i + 1).padStart(2, '0')}</span>
                                 <span className="text-lg font-medium leading-snug">{c}</span>
                             </Reveal>
                         ))}
@@ -51,7 +51,7 @@ export default function ServiceShow({ service, cases, others, index }) {
                 <Section>
                     <div className="flex flex-wrap items-end justify-between gap-6">
                         <H2 className="text-night">Delivered.</H2>
-                        <Link href="/work" className="text-[17px] font-semibold text-teal">All work</Link>
+                        <Link href="/work" className="text-[17px] font-semibold text-teal-ink">All work</Link>
                     </div>
                     <div className="mt-14 grid gap-8 md:grid-cols-3">
                         {cases.map((c, i) => <Reveal key={c.slug} delay={i * 0.08}><CaseCard item={c} Wrapper={Link} /></Reveal>)}

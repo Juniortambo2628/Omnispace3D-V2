@@ -30,7 +30,7 @@ export default function Gallery({ items, categories }) {
                 <div className="mx-auto flex max-w-[1360px] gap-2 overflow-x-auto px-4 py-4 sm:px-10" role="group" aria-label="Filter by type of work">
                     {[[null, 'All'], ...Object.entries(categories)].map(([key, label]) => (
                         <button key={label} onClick={() => setCat(key)} aria-pressed={cat === key}
-                            className={`min-h-11 shrink-0 rounded-full border px-5 text-[15px] transition ${cat === key ? 'border-teal bg-teal text-white' : 'border-night/15 hover:border-teal hover:text-teal'}`}>
+                            className={`min-h-11 shrink-0 rounded-full border px-5 text-[15px] transition ${cat === key ? 'border-teal-ink bg-teal-ink text-white' : 'border-night/15 hover:border-teal hover:text-teal-ink'}`}>
                             {label}
                         </button>
                     ))}

@@ -13,7 +13,8 @@
  */
 @theme {
     --font-sans: 'Instrument Sans Variable', Arial, 'Helvetica Neue', Helvetica, sans-serif;
-    --color-teal: #0A9696;
+    --color-teal: #0A9696;          /* brand teal: logo, stripes, borders, large display text */
+    --color-teal-ink: #087F7F;      /* fills behind small white text, and small teal text: 4.8:1 (WCAG AA) */
     --color-teal-dark: #077373;
     --color-teal-accent: #19AFAC;
     --color-teal-light: #D6F0EF;

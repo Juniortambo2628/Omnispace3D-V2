@@ -46,8 +46,8 @@ export default function Contact() {
                 <dl className="mt-14 space-y-6 border-t border-teal-light pt-8 text-[17px]">
                     {/* Named new-business contact (GPJ device, §6.6) — add once Susan names the person. */}
                     <div><dt className="text-sm text-muted">Office</dt><dd className="mt-1 font-semibold text-night">{site.address?.streetAddress}, {site.address?.addressLocality}, Kenya</dd></div>
-                    <div><dt className="text-sm text-muted">Phone</dt><dd className="mt-1 space-y-1">{site.phones?.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, '')}`} className="block font-semibold text-night hover:text-teal">{p}</a>)}</dd></div>
-                    <div><dt className="text-sm text-muted">Email</dt><dd className="mt-1"><a href={`mailto:${site.email}`} className="font-semibold text-teal hover:text-teal-dark">{site.email}</a></dd></div>
+                    <div><dt className="text-sm text-muted">Phone</dt><dd className="mt-1 space-y-1">{site.phones?.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, '')}`} className="block font-semibold text-night hover:text-teal-ink">{p}</a>)}</dd></div>
+                    <div><dt className="text-sm text-muted">Email</dt><dd className="mt-1"><a href={`mailto:${site.email}`} className="font-semibold text-teal-ink hover:text-teal-dark">{site.email}</a></dd></div>
                 </dl>
             </Reveal>
 
@@ -64,7 +64,7 @@ export default function Contact() {
                             <div className="mt-3 flex flex-wrap gap-2">
                                 {ROUTES.map(([v, l]) => (
                                     <button type="button" key={v} onClick={() => setData('route', v)} aria-pressed={data.route === v}
-                                        className={`min-h-11 rounded-full border px-5 text-[15px] transition ${data.route === v ? 'border-teal bg-teal text-white' : 'border-night/20 bg-white hover:border-teal'}`}>{l}</button>
+                                        className={`min-h-11 rounded-full border px-5 text-[15px] transition ${data.route === v ? 'border-teal-ink bg-teal-ink text-white' : 'border-night/20 bg-white hover:border-teal'}`}>{l}</button>
                                 ))}
                             </div>
                         </fieldset>
@@ -79,7 +79,7 @@ export default function Contact() {
                         </Field>
                         <input type="text" name="website" value={data.website} onChange={(e) => setData('website', e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                         {site.turnstileSiteKey && <div className="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-callback="onTurnstile" />}
-                        <button disabled={processing} className="inline-flex min-h-14 items-center rounded-full bg-teal px-8 text-[17px] font-bold text-white hover:bg-teal-dark disabled:opacity-50">
+                        <button disabled={processing} className="inline-flex min-h-14 items-center rounded-full bg-teal-ink px-8 text-[17px] font-bold text-white hover:bg-teal-dark disabled:opacity-50">
                             {processing ? 'Sending…' : 'Start a conversation'}
                         </button>
                     </div>

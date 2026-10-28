@@ -6,7 +6,7 @@ import { Arrow } from '../../Layouts/Site';
 const img = (path) => (path ? `/storage/${path}` : null);
 
 function Badge({ children }) {
-    return <p className="mb-5 inline-block bg-teal px-2.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white">{children}</p>;
+    return <p className="mb-5 inline-block bg-teal-ink px-2.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white">{children}</p>;
 }
 
 /** Case-study template, Blueprint §6.3 — design pass v1 (the Imagination pattern). */
@@ -18,7 +18,7 @@ export default function WorkShow({ case: c, related }) {
             {/* Title block */}
             <header className="mx-auto max-w-[1360px] px-4 pb-14 pt-16 sm:px-10">
                 <p className="text-sm text-muted">
-                    <Link href="/work" className="hover:text-teal">Work</Link>
+                    <Link href="/work" className="hover:text-teal-ink">Work</Link>
                     {c.sectors.length > 0 && <> / {c.sectors.map((s) => s.name).join(' · ')}</>}
                 </p>
                 <div className="mt-7 flex flex-wrap items-end justify-between gap-10">
@@ -47,7 +47,7 @@ export default function WorkShow({ case: c, related }) {
                         {c.context && <p className="text-[clamp(24px,2.4vw,34px)] font-medium leading-[1.35] text-night">{c.context}</p>}
                         {c.brief && (
                             <div className="mt-14">
-                                <h2 className="text-xl font-bold text-teal">The brief</h2>
+                                <h2 className="text-xl font-bold text-teal-ink">The brief</h2>
                                 <p className="mt-3 max-w-[760px] text-[17px] leading-relaxed">{c.brief}</p>
                             </div>
                         )}
@@ -57,7 +57,7 @@ export default function WorkShow({ case: c, related }) {
 
             {/* 5 · metrics panel — scale only (standing rule 1) */}
             {c.metrics?.length > 0 && (
-                <section className="bg-teal text-white">
+                <section className="bg-teal-ink text-white">
                     <dl className="mx-auto grid max-w-[1360px] gap-y-10 px-4 py-24 sm:grid-cols-2 sm:px-10 lg:grid-cols-4">
                         {c.metrics.map((m, i) => (
                             <Reveal key={m.label} delay={i * 0.06} className={`sm:px-8 ${i % 4 ? 'lg:border-l lg:border-white/35' : 'lg:pl-0'}`}>
@@ -82,7 +82,7 @@ export default function WorkShow({ case: c, related }) {
                             <ol className="border-b border-teal-light">
                                 {c.delivery_steps.map((step, i) => (
                                     <Reveal as="li" key={step.title} className="flex gap-7 border-t border-teal-light py-8">
-                                        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-teal font-bold text-white">{i + 1}</span>
+                                        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-teal-ink font-bold text-white">{i + 1}</span>
                                         <div>
                                             <h3 className="text-[22px] font-bold text-night">{step.title}</h3>
                                             <p className="mt-2 text-[17px] leading-relaxed">{step.body}</p>
@@ -144,7 +144,7 @@ export default function WorkShow({ case: c, related }) {
                                             {r.hero_image && <img src={img(r.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
                                         </div>
                                         <p className="text-sm text-muted">{r.client}</p>
-                                        <h3 className="flex items-center gap-2 text-2xl font-bold group-hover:text-teal">{r.title} <Arrow className="opacity-0 transition group-hover:opacity-100" /></h3>
+                                        <h3 className="flex items-center gap-2 text-2xl font-bold group-hover:text-teal-ink">{r.title} <Arrow className="opacity-0 transition group-hover:opacity-100" /></h3>
                                     </Link>
                                 </Reveal>
                             ))}

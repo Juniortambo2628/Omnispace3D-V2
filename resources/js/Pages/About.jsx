@@ -17,7 +17,7 @@ export default function About({ team, testimonials, stats }) {
                 lead="OmniSpace 3D Events Ltd was founded in Nairobi in 2018. Today it conceives, plans and runs Kenya’s most complex events — heads-of-state summits, international conferences and exhibitions — on infrastructure it owns." />
 
             {stats.length > 0 && (
-                <section className="bg-teal text-white">
+                <section className="bg-teal-ink text-white">
                     <dl className="mx-auto grid max-w-[1360px] grid-cols-2 gap-y-10 px-4 py-20 sm:px-10 lg:grid-cols-4">
                         {stats.slice(0, 4).map((s, i) => (
                             <Reveal key={s.label} delay={i * 0.06} className={`pr-4 ${i % 4 ? 'lg:border-l lg:border-white/35 lg:pl-8' : ''}`}>
@@ -44,7 +44,7 @@ export default function About({ team, testimonials, stats }) {
                                         {m.portrait && <img src={img(m.portrait)} alt={m.name} loading="lazy" className="h-full w-full object-cover" />}
                                     </div>
                                     <p className="mt-4 text-xl font-bold text-night">{m.name}</p>
-                                    <p className="text-teal">{m.title}</p>
+                                    <p className="text-teal-ink">{m.title}</p>
                                     {m.bio && <p className="mt-2 leading-normal text-muted">{m.bio}</p>}
                                 </Reveal>
                             ))}
@@ -54,7 +54,7 @@ export default function About({ team, testimonials, stats }) {
                         <ol className="border-b border-teal-light">
                             {DEPARTMENTS.map((d, i) => (
                                 <Reveal as="li" key={d} className="flex items-baseline gap-7 border-t border-teal-light py-7">
-                                    <span className="text-sm font-bold text-teal">{String(i + 1).padStart(2, '0')}</span>
+                                    <span className="text-sm font-bold text-teal-ink">{String(i + 1).padStart(2, '0')}</span>
                                     <span className="text-[clamp(24px,2.4vw,32px)] font-bold text-night">{d}</span>
                                 </Reveal>
                             ))}
@@ -81,7 +81,7 @@ export default function About({ team, testimonials, stats }) {
                     <p className="mt-6 text-lg leading-normal">Member of {site.memberships?.join(', ')}. [Zero Waste initiative — one factual line from the Repositioning Overview, Blueprint §6.6.]</p>
                 </Reveal>
                 <ul className="flex flex-wrap gap-3">
-                    {site.memberships?.map((m) => <li key={m} className="border border-teal px-6 py-4 text-lg font-bold text-teal">{m}</li>)}
+                    {site.memberships?.map((m) => <li key={m} className="border border-teal px-6 py-4 text-lg font-bold text-teal-ink">{m}</li>)}
                 </ul>
             </Section>
 

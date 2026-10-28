@@ -8,7 +8,7 @@ import { Reveal } from './Motion';
 export const img = (path) => (path ? `/storage/${path}` : null);
 
 export function Badge({ children, tone = 'teal', className = '' }) {
-    const tones = { teal: 'bg-teal text-white', white: 'bg-white text-teal' };
+    const tones = { teal: 'bg-teal-ink text-white', white: 'bg-white text-teal-ink' };
     return <p className={`mb-5 inline-block px-2.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] ${tones[tone]} ${className}`}>{children}</p>;
 }
 
@@ -58,7 +58,7 @@ export function CaseCard({ item, Wrapper }) {
                 {item.hero_image && <img src={img(item.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
             </div>
             <p className="text-sm text-muted">{[item.client, item.year].filter(Boolean).join(' · ')}</p>
-            <h3 className="text-[24px] font-bold leading-[1.2] group-hover:text-teal">{item.event ?? item.title}</h3>
+            <h3 className="text-[24px] font-bold leading-[1.2] group-hover:text-teal-ink">{item.event ?? item.title}</h3>
         </W>
     );
 }

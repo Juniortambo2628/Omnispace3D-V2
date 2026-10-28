@@ -7,7 +7,7 @@ import { Arrow } from '../Layouts/Site';
 const img = (path) => (path ? `/storage/${path}` : null);
 
 function Badge({ children, tone = 'teal' }) {
-    const tones = { teal: 'bg-teal text-white', white: 'bg-white text-teal' };
+    const tones = { teal: 'bg-teal-ink text-white', white: 'bg-white text-teal-ink' };
     return <p className={`mb-5 inline-block px-2.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] ${tones[tone]}`}>{children}</p>;
 }
 
@@ -48,7 +48,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
 
             {/* 2 — by the numbers */}
             {stats.length > 0 && (
-                <section className="relative overflow-hidden bg-teal text-white">
+                <section className="relative overflow-hidden bg-teal-ink text-white">
                     <img src="/brand/icon-white.svg" alt="" aria-hidden="true" className="pointer-events-none absolute -right-28 -top-20 w-[520px] opacity-[0.12]" />
                     <div className="relative mx-auto max-w-[1360px] px-4 py-26 sm:px-10">
                         <Reveal>
@@ -84,13 +84,13 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                             <div className="mt-12 grid grid-cols-2 border-t border-teal-light">
                                 {lead.metrics.slice(0, 4).map((m, i) => (
                                     <div key={m.label} className={`border-b border-teal-light py-7 ${i % 2 ? 'border-l pl-7' : ''}`}>
-                                        <p className="text-[56px] font-bold leading-none tracking-[-0.03em] text-teal"><CountUp value={m.value} /></p>
+                                        <p className="text-[56px] font-bold leading-none tracking-[-0.03em] text-teal-ink"><CountUp value={m.value} /></p>
                                         <p className="mt-2.5 text-[15px] text-muted">{m.label}</p>
                                     </div>
                                 ))}
                             </div>
                         )}
-                        <More href={`/work/${lead.slug}`} className="mt-11 inline-flex items-center gap-3 text-[17px] font-semibold text-teal hover:text-teal-dark">
+                        <More href={`/work/${lead.slug}`} className="mt-11 inline-flex items-center gap-3 text-[17px] font-semibold text-teal-ink hover:text-teal-dark">
                             See the work <Arrow />
                         </More>
                     </Reveal>
@@ -154,7 +154,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                             ['100 km/h', 'wind-load certification on structures, with fire and egress provision'],
                         ].map(([v, t], i) => (
                             <Reveal key={v} delay={i * 0.08} className="border border-teal-accent bg-white p-7">
-                                <p className="text-[44px] font-bold leading-none text-teal"><CountUp value={v} /></p>
+                                <p className="text-[44px] font-bold leading-none text-teal-ink"><CountUp value={v} /></p>
                                 <p className="mt-3 text-[15px] leading-normal">{t}</p>
                             </Reveal>
                         ))}
@@ -176,7 +176,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                 <section className="mx-auto max-w-[1360px] px-4 py-32 sm:px-10">
                     <Reveal className="flex flex-wrap items-end justify-between gap-6">
                         <h2 className="text-[clamp(40px,4.4vw,64px)] font-bold leading-[1.02] tracking-[-0.025em] text-night">Judge us by the rooms we’ve built.</h2>
-                        <More href="/work" className="text-[17px] font-semibold text-teal">All work</More>
+                        <More href="/work" className="text-[17px] font-semibold text-teal-ink">All work</More>
                     </Reveal>
                     <div className="mt-16 grid gap-8 md:grid-cols-3">
                         {featured.map((c, i) => (
@@ -186,7 +186,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                                         {c.hero_image && <img src={img(c.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
                                     </div>
                                     <p className="text-sm text-muted">{c.client} · {c.year}</p>
-                                    <h3 className="text-[26px] font-bold leading-[1.2] group-hover:text-teal">{c.event}</h3>
+                                    <h3 className="text-[26px] font-bold leading-[1.2] group-hover:text-teal-ink">{c.event}</h3>
                                 </Door>
                             </Reveal>
                         ))}

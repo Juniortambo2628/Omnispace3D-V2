@@ -49,7 +49,7 @@ export default function Safety() {
                 <div className="grid gap-5 md:grid-cols-2">
                     {PILLARS.map(([t, d], i) => (
                         <Reveal key={t} delay={(i % 2) * 0.08} className="border-t-4 border-teal bg-teal-light/60 p-10">
-                            <p className="text-sm font-bold text-teal">{String(i + 1).padStart(2, '0')}</p>
+                            <p className="text-sm font-bold text-teal-dark">{String(i + 1).padStart(2, '0')}</p>
                             <h2 className="mt-3 text-[28px] font-bold text-night">{t}</h2>
                             <p className="mt-3 text-lg leading-normal">{d}</p>
                         </Reveal>
@@ -65,7 +65,7 @@ export default function Safety() {
                 <ol className="min-w-0 flex-[2_1_560px] border-b border-teal-light">
                     {PROCESS.map(([t, d], i) => (
                         <Reveal as="li" key={t} className="flex gap-7 border-t border-teal-light py-8">
-                            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-teal font-bold text-white">{i + 1}</span>
+                            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-teal-ink font-bold text-white">{i + 1}</span>
                             <div>
                                 <h3 className="text-[22px] font-bold text-night">{t}</h3>
                                 <p className="mt-2 text-[17px] leading-relaxed">{d}</p>
@@ -82,7 +82,7 @@ export default function Safety() {
                     <p className="mt-6 text-lg leading-normal">Event liability insurance and tax compliance. [Insurance summary line — confirm wording, Blueprint §8.5.]</p>
                 </Reveal>
                 <ul className="flex flex-wrap gap-3">
-                    {site.memberships?.map((m) => <li key={m} className="border border-teal bg-white px-6 py-4 text-lg font-bold text-teal">{m}</li>)}
+                    {site.memberships?.map((m) => <li key={m} className="border border-teal bg-white px-6 py-4 text-lg font-bold text-teal-ink">{m}</li>)}
                 </ul>
             </Section>
         </>

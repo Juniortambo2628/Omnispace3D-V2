@@ -7,7 +7,7 @@ import { Arrow } from '../../Layouts/Site';
 function Chip({ active, onClick, children }) {
     return (
         <button onClick={onClick} aria-pressed={active}
-            className={`min-h-11 rounded-full border px-5 text-[15px] transition ${active ? 'border-teal bg-teal text-white' : 'border-night/15 text-ink hover:border-teal hover:text-teal'}`}>
+            className={`min-h-11 rounded-full border px-5 text-[15px] transition ${active ? 'border-teal-ink bg-teal-ink text-white' : 'border-night/15 text-ink hover:border-teal hover:text-teal-ink'}`}>
             {children}
         </button>
     );
@@ -25,7 +25,7 @@ export default function WorkIndex({ cases, sectors, services }) {
         <>
             <PageHeader badge="Work" title="Judge us by the rooms we’ve built."
                 aside={(
-                    <Link href="/work/gallery" className="inline-flex items-center gap-3 text-[17px] font-semibold text-teal hover:text-teal-dark">
+                    <Link href="/work/gallery" className="inline-flex items-center gap-3 text-[17px] font-semibold text-teal-ink hover:text-teal-dark">
                         Browse the photo &amp; video gallery <Arrow />
                     </Link>
                 )} />
