@@ -16,6 +16,15 @@ class GalleryItem extends Model
         'site-services' => 'Site services',
     ];
 
+    /** Each work type points to the service door that sells it (§6.3: gallery and cases cross-link). */
+    public const SERVICE_FOR = [
+        'structures-tents' => 'event-infrastructure-at-scale',
+        'av-staging' => 'technical-production-av',
+        'decor-furnishing' => 'event-management-production',
+        'exhibitions-stands' => 'exhibitions-custom-stands',
+        'site-services' => 'event-infrastructure-at-scale',
+    ];
+
     protected $guarded = [];
 
     protected $casts = ['published' => 'boolean'];

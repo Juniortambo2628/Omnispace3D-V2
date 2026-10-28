@@ -1,10 +1,12 @@
+import { Link } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { PageHeader, img } from '../../Components/Ui';
 import VideoEmbed from '../../Components/VideoEmbed';
+import { Arrow } from '../../Layouts/Site';
 
 /** The proof engine, layer two: the archive, browsable by type of work (§6.3). */
-export default function Gallery({ items, categories }) {
+export default function Gallery({ items, categories, links = {} }) {
     const [cat, setCat] = useState(null);
     const [open, setOpen] = useState(null); // index into `shown` for the lightbox
     const shown = cat ? items.filter((i) => i.category === cat) : items;
@@ -21,6 +23,7 @@ export default function Gallery({ items, categories }) {
     }, [open, shown.length]);
 
     const current = open !== null ? shown[open] : null;
+    const context = cat ? links[cat] : null;
 
     return (
         <>
@@ -38,6 +41,22 @@ export default function Gallery({ items, categories }) {
             </div>
 
             <section className="mx-auto max-w-[1360px] px-4 pb-32 pt-12 sm:px-10">
+                {/* §6.3: each work type points to its service door and the cases that show it */}
+                {context && (
+                    <div className="mb-10 flex flex-wrap items-baseline gap-x-8 gap-y-3 border-l-4 border-teal bg-teal-light/50 px-6 py-5">
+                        <Link href={`/services/${context.service.slug}`} className="inline-flex items-center gap-2 font-semibold text-teal-ink hover:text-teal-dark">
+                            {categories[cat]} is part of {context.service.name} <Arrow />
+                        </Link>
+                        {context.cases.length > 0 && (
+                            <p className="text-[15px] text-ink">
+                                See it in context:{' '}
+                                {context.cases.map((c, i) => (
+                                    <span key={c.slug}>{i > 0 && ' · '}<Link href={`/work/${c.slug}`} className="font-semibold text-night underline decoration-teal/40 underline-offset-4 hover:text-teal-ink">{c.event} {c.year}</Link></span>
+                                ))}
+                            </p>
+                        )}
+                    </div>
+                )}
                 <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
                     {shown.map((item, i) => (
                         <figure key={item.id} className="mb-4 break-inside-avoid">

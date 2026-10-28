@@ -131,6 +131,9 @@ export function Arrow({ className = '' }) {
     );
 }
 
+const NETWORKS = [['facebook.com', 'Facebook'], ['instagram.com', 'Instagram'], ['linkedin.com', 'LinkedIn'], ['youtube.com', 'YouTube'], ['youtu.be', 'YouTube'], ['x.com', 'X'], ['tiktok.com', 'TikTok']];
+const networkName = (url) => NETWORKS.find(([host]) => url.includes(host))?.[1] ?? url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+
 /** The authoritative company record on every page (§6.6). */
 function Footer({ site }) {
     return (
@@ -152,6 +155,13 @@ function Footer({ site }) {
                     <div className="leading-7">
                         <p className="font-semibold text-white">Professional memberships</p>
                         <p>{site.memberships?.join(' · ')}</p>
+                        {site.socials?.length > 0 && (
+                            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1" aria-label="OmniSpace 3D on social media">
+                                {site.socials.map((url) => (
+                                    <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-accent hover:text-white">{networkName(url)}</a></li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 </div>
                 <div className="mt-14 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-6 text-[13px]">

@@ -174,7 +174,7 @@ class ContentSeeder extends Seeder
             'email' => 'info@omnispace3d.com',
             'phones' => ['+254 706 001 723', '+254 20 428 9504'],
             'memberships' => ['EMAK', 'MSK', 'PRSK', 'MPI'],
-            'socials' => [],
+            'socials' => ['https://www.facebook.com/omnispace3D', 'https://www.youtube.com/channel/UC2oyhzKitEJ1fCI0F7CDetw'],
             'us_office_confirmed' => false,
             'home_hero_image' => $this->publishPhoto('glass-structure-dusk.jpg'),
             'home_owned_image' => $this->publishPhoto('wrc-safari-rally-2025_structures_06.jpg'),

@@ -75,6 +75,7 @@ class SiteController extends Controller
             'items' => GalleryItem::where('published', true)->orderBy('sort')
                 ->get(['id', 'category', 'image', 'video_url', 'caption', 'event', 'photographer_credit']),
             'categories' => GalleryItem::CATEGORIES,
+            'links' => $this->galleryLinks(),
         ], Seo::meta('Gallery', 'Structures, AV & staging, décor, exhibition stands and site services — real OmniSpace 3D event photography.'));
     }
 
@@ -111,12 +112,30 @@ class SiteController extends Controller
 
     public function contact(): Response
     {
-        return $this->page('Contact', [], Seo::meta('Contact', 'Planning something complex? Start a conversation with OmniSpace 3D.'));
+        return $this->page('Contact', [
+            'newBusiness' => filled(Setting::get('new_business')['name'] ?? null) ? Setting::get('new_business') : null,
+        ], Seo::meta('Contact', 'Planning something complex? Start a conversation with OmniSpace 3D.'));
     }
 
     public function privacy(): Response
     {
         return $this->page('Privacy', [], Seo::meta('Privacy', 'Privacy policy for omnispace3d.com.'));
+    }
+
+    /** Per work type: its service door and up to three cases that show it in context. */
+    private function galleryLinks(): array
+    {
+        $services = Service::whereIn('slug', GalleryItem::SERVICE_FOR)->get(['id', 'name', 'slug'])->keyBy('slug');
+
+        return collect(GalleryItem::SERVICE_FOR)->map(function ($slug) use ($services) {
+            $service = $services->get($slug);
+
+            return $service ? [
+                'service' => $service->only('name', 'slug'),
+                'cases' => $service->caseStudies()->viewable()->orderByDesc('is_lead')->orderBy('sort')
+                    ->limit(3)->get(['title', 'slug', 'event', 'year'])->map->only('slug', 'event', 'year'),
+            ] : null;
+        })->filter()->all();
     }
 
     private function page(string $component, array $props, array $meta): Response

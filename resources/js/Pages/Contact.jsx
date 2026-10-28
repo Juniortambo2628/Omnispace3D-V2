@@ -18,7 +18,7 @@ function Field({ label, error, children }) {
 const input = 'mt-2 w-full border-0 border-b-2 border-night/15 bg-transparent px-0 py-3 text-lg focus:border-teal focus:outline-none focus:ring-0';
 
 /** One page, short form, triaged New business / General / Careers (Blueprint §6.6). */
-export default function Contact() {
+export default function Contact({ newBusiness }) {
     const { site, flash } = usePage().props;
     const { data, setData, post, processing, errors, reset } = useForm({
         route: 'new-business', name: '', organisation: '', email: '', phone: '', note: '', website: '', 'cf-turnstile-response': '',
@@ -44,7 +44,18 @@ export default function Contact() {
                 <p className="mt-6 text-[21px] leading-[1.55]">Start a conversation. Tell us the scale, the date and the protocol level, and the right person will come back to you.</p>
 
                 <dl className="mt-14 space-y-6 border-t border-teal-light pt-8 text-[17px]">
-                    {/* Named new-business contact (GPJ device, §6.6) — add once Susan names the person. */}
+                    {/* Named new-business contact (GPJ device, §6.6) — set in /admin › Site settings. */}
+                    {newBusiness && (
+                        <div>
+                            <dt className="text-sm text-muted">New business</dt>
+                            <dd className="mt-1">
+                                <span className="block font-semibold text-night">{newBusiness.name}</span>
+                                {newBusiness.title && <span className="block text-muted">{newBusiness.title}</span>}
+                                {newBusiness.email && <a href={`mailto:${newBusiness.email}`} className="block font-semibold text-teal-ink hover:text-teal-dark">{newBusiness.email}</a>}
+                                {newBusiness.phone && <a href={`tel:${newBusiness.phone.replace(/\s/g, '')}`} className="block font-semibold text-night hover:text-teal-ink">{newBusiness.phone}</a>}
+                            </dd>
+                        </div>
+                    )}
                     <div><dt className="text-sm text-muted">Office</dt><dd className="mt-1 font-semibold text-night">{site.address?.streetAddress}, {site.address?.addressLocality}, Kenya</dd></div>
                     <div><dt className="text-sm text-muted">Phone</dt><dd className="mt-1 space-y-1">{site.phones?.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, '')}`} className="block font-semibold text-night hover:text-teal-ink">{p}</a>)}</dd></div>
                     <div><dt className="text-sm text-muted">Email</dt><dd className="mt-1"><a href={`mailto:${site.email}`} className="font-semibold text-teal-ink hover:text-teal-dark">{site.email}</a></dd></div>

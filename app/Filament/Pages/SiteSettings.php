@@ -35,7 +35,7 @@ class SiteSettings extends Page implements HasForms
 
     private const KEYS = [
         'home_hero_image', 'home_hero_video_url', 'home_owned_image',
-        'address', 'phones', 'email', 'memberships', 'socials', 'us_office_confirmed',
+        'address', 'phones', 'email', 'memberships', 'socials', 'us_office_confirmed', 'new_business',
     ];
 
     public function mount(): void
@@ -60,10 +60,19 @@ class SiteSettings extends Page implements HasForms
                 TextInput::make('email')->email()->required(),
                 TagsInput::make('phones'),
                 TagsInput::make('memberships')->placeholder('EMAK'),
-                TagsInput::make('socials')->placeholder('https://www.linkedin.com/company/…')->helperText('Full profile URLs.'),
+                TagsInput::make('socials')->placeholder('https://www.linkedin.com/company/…')
+                    ->helperText('Full profile URLs — Facebook, Instagram, LinkedIn, YouTube. Shown as footer links.'),
                 Toggle::make('us_office_confirmed')->label('Atlanta office confirmed current')
                     ->helperText('Open item 5 in the blueprint: keep off until confirmed.'),
             ]),
+            Section::make('New-business contact (Contact page)')->columns(2)
+                ->description('A named person with a direct line (Blueprint §6.6). Hidden on the site until a name is entered.')
+                ->schema([
+                    TextInput::make('new_business.name')->label('Name'),
+                    TextInput::make('new_business.title')->label('Title'),
+                    TextInput::make('new_business.email')->label('Direct email')->email(),
+                    TextInput::make('new_business.phone')->label('Direct phone')->tel(),
+                ]),
         ]);
     }
 

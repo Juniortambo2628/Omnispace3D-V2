@@ -25,6 +25,7 @@ class HandleInertiaRequests extends Middleware
                 'email' => Setting::get('email'),
                 'phones' => Setting::get('phones', []),
                 'memberships' => Setting::get('memberships', []),
+                'socials' => Setting::get('socials', []),
                 'turnstileSiteKey' => config('omnispace.turnstile_site_key'),
             ],
             'flash' => fn () => ['success' => $request->session()->get('success')],
