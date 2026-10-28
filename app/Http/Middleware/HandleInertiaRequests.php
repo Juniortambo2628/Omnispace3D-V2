@@ -15,7 +15,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'site' => fn () => [
-                'fullSite' => (bool) config('omnispace.full_site'),
+                // Signed-in editors see the whole site (nav + all pages) while the public
+                // still gets interim mode; `preview` drives the banner that says so.
+                'fullSite' => (bool) config('omnispace.full_site') || (bool) $request->user(),
+                'preview' => ! config('omnispace.full_site') && (bool) $request->user(),
                 'address' => Setting::get('address'),
                 'email' => Setting::get('email'),
                 'phones' => Setting::get('phones', []),

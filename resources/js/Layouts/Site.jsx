@@ -44,6 +44,11 @@ export default function Site({ children }) {
     return (
         <div className="flex min-h-screen flex-col">
             <div className="fixed inset-x-0 top-0 z-50 h-1 bg-teal" />
+            {site.preview && (
+                <a href="/admin" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-night px-5 py-2.5 text-sm text-white shadow-lg ring-1 ring-white/20 hover:bg-teal">
+                    Preview mode: the public sees Home, Contact and Privacy only · Back to admin
+                </a>
+            )}
             <header className={`fixed inset-x-0 top-1 z-40 transition-colors duration-300 ${solid ? 'border-b border-teal-light bg-white/95 backdrop-blur' : 'bg-transparent'}`}>
                 <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-6 px-4 py-5 sm:px-10">
                     <Link href="/" aria-label="OmniSpace 3D — home">
