@@ -1,16 +1,24 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/instrument-sans/wght-italic.css';
 @plugin '@tailwindcss/typography';
 
 @source '../views';
 @source '../js';
 
-/* Brand tokens — OmniSpace 3D teal + Arial (Blueprint §7.2). One place to change the look. */
+/*
+ * Brand tokens — approved design pass v1 (canvas "OmniSpace 3D — Website Design Pass").
+ * Palette from the April 2026 brand brief, plus Deep Teal (teal text on pale fills) and Night (cinematic sections).
+ * One family: Instrument Sans, self-hosted (no Google Fonts request), Arial fallback.
+ */
 @theme {
-    --font-sans: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+    --font-sans: 'Instrument Sans Variable', Arial, 'Helvetica Neue', Helvetica, sans-serif;
     --color-teal: #0A9696;
     --color-teal-dark: #077373;
-    --color-teal-light: #D5EFEF;
-    --color-ink: #2B2B2B;
-    --color-muted: #6B6B6B;
+    --color-teal-accent: #19AFAC;
+    --color-teal-light: #D6F0EF;
+    --color-night: #111818;
+    --color-ink: #333333;
+    --color-muted: #6E6E6E;
     --color-charcoal: #333333;
 }

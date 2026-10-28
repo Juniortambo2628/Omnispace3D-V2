@@ -9,6 +9,7 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Stat;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Seeds the skeleton from the Website Strategy & Blueprint (July 2026) and the
@@ -78,14 +79,34 @@ class ContentSeeder extends Seeder
             $case->services()->sync($services->only($caseServices)->pluck('id'));
         }
 
-        // §8.3 — logo candidates. Permission unticked; UN agencies flagged off the wall.
+        // §8.3 — logos carried over from the previous omnispace3d.com, where they were
+        // already published with client permission. Files: database/seeders/assets/clients.
+        $cleared = [
+            'The World Bank' => 'world-bank.svg', 'One Planet Summit' => 'one-planet-summit.png',
+            'Barclays Kenya Open' => 'barclays-kenya-open.png', 'Magical Kenya' => 'magical-kenya.png',
+            'The Kenya Open' => 'kenya-open-golf.png', 'KCB' => 'kcb.png', 'EABL' => 'eabl.png',
+            'USIU-Africa' => 'usiu-africa.png', 'Muthaiga Golf Club' => 'muthaiga-golf-club.png',
+            'Karen Country Club' => 'karen-country-club.png', 'KICC' => 'kicc.png',
+            'Gem Suites' => 'gem-suites.png', 'Amaica' => 'amaica.png',
+        ];
+        $sort = 0;
+        foreach ($cleared as $name => $file) {
+            ClientLogo::updateOrCreate(['name' => $name], [
+                'logo' => $this->publishLogo($file), 'permission_on_file' => true, 'sort' => $sort++,
+            ]);
+        }
+
+        // Blueprint §8.3 candidates — permission requests pending, so they stay off the wall.
         foreach ([
             'Council of Governors', 'Kaoun International', 'IATA', 'British High Commission', 'IBM', 'CCI Kenya',
             'Tatu City', 'AmCham Kenya', 'ID4Africa', 'KDIC', 'Britam', 'Co-operative Bank', 'Medic East Africa',
             'EnergyNet', 'Standard Chartered',
-        ] as $i => $name) {
-            ClientLogo::updateOrCreate(['name' => $name], ['sort' => $i]);
+        ] as $name) {
+            ClientLogo::firstOrCreate(['name' => $name], ['sort' => $sort++]);
         }
+
+        // Standing rule 2: UN emblems never reach the wall (UNEP was on the old site's wall).
+        ClientLogo::updateOrCreate(['name' => 'UNEP'], ['logo' => $this->publishLogo('unep.png'), 'is_un_agency' => true, 'sort' => 99]);
         foreach (['UNFPA', 'UN-Habitat'] as $name) {
             ClientLogo::updateOrCreate(['name' => $name], ['is_un_agency' => true, 'sort' => 99]);
         }
@@ -101,5 +122,13 @@ class ContentSeeder extends Seeder
         ] as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
+    }
+
+    private function publishLogo(string $file): string
+    {
+        $path = "logos/{$file}";
+        Storage::disk('public')->put($path, file_get_contents(database_path("seeders/assets/clients/{$file}")));
+
+        return $path;
     }
 }

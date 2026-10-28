@@ -49,6 +49,14 @@ class BriefRulesTest extends TestCase
         $this->assertFalse(ClientLogo::onWall()->where('is_un_agency', true)->exists());
     }
 
+    public function test_old_site_logos_are_on_the_wall_but_unep_is_not(): void
+    {
+        $wall = ClientLogo::onWall()->pluck('name');
+        $this->assertCount(13, $wall);
+        $this->assertNotContains('UNEP', $wall);
+        $this->assertNotContains('IATA', $wall); // blueprint candidate, permission pending
+    }
+
     public function test_uncleared_cases_are_hidden(): void
     {
         $this->assertSame(0, CaseStudy::published()->count());

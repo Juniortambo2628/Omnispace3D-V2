@@ -42,9 +42,16 @@ export default function Home({ stats, lead, featured, logos, services }) {
 
             {/* 4 — logo wall (only cleared, non-UN logos reach here) */}
             {logos.length > 0 && (
-                <Section className="!py-8">
-                    <ul className="grid grid-cols-3 items-center gap-8 opacity-80 md:grid-cols-6">
-                        {logos.map((l) => <li key={l.name}><img src={`/storage/${l.logo}`} alt={l.name} className="mx-auto max-h-12 grayscale" /></li>)}
+                <Section className="!py-14">
+                    <p className="mb-8 text-[13px] uppercase tracking-[0.16em] text-muted">Trusted by institutions, brands and venues across Kenya</p>
+                    {/* Greyscale on a white ground: several logos are dark-ink and vanish on Night/Teal. */}
+                    <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] border-l border-t border-teal-light">
+                        {logos.map((l) => (
+                            <li key={l.name} className="flex h-30 items-center justify-center border-b border-r border-teal-light p-5">
+                                <img src={`/storage/${l.logo}`} alt={l.name} loading="lazy"
+                                    className="max-h-16 max-w-[130px] opacity-75 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0" />
+                            </li>
+                        ))}
                     </ul>
                 </Section>
             )}
