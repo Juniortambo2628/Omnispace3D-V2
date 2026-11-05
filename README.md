@@ -42,5 +42,5 @@ The blueprint's rules are covered by tests: `php artisan test` (see `tests/Featu
 
 ## Deploy
 
-On a push to `main`, CI runs the tests, builds `vendor/` and `public/build`, rsyncs to cPanel, then migrates.
+On a push to the default branch (`scaffold/no-cost-stack`, so merging a PR) or `main`, CI runs the tests, builds `vendor/` and `public/build`, rsyncs to cPanel, then migrates.
 Repo secrets: `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_PORT`, `DEPLOY_PATH`. Point the domain's document root at `DEPLOY_PATH/public`.
