@@ -152,7 +152,6 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                     <div className="grid min-w-0 flex-[1_1_520px] gap-4 sm:grid-cols-2">
                         {[
                             ['0', 'safety incidents — Tatu City Live 2026, delivered under a named EHS Officer'],
-                            ['100 km/h', 'wind-load certification on structures, with fire and egress provision'],
                         ].map(([v, t], i) => (
                             <Reveal key={v} delay={i * 0.08} className="border border-teal-accent bg-white p-7">
                                 <p className="text-[44px] font-bold leading-none text-teal-ink"><CountUp value={v} /></p>
@@ -160,10 +159,11 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                             </Reveal>
                         ))}
                         {[
+                            ['Fully insured', 'Full event insurance on every build. [Cover details to confirm.]'],
                             ['Formal risk methodology', 'Venue safety, crowd management, installation, food safety, weather contingency.'],
                             ['QA on every build', 'Pre-event sign-offs, daily snag lists, corrective and preventive action.'],
                         ].map(([h, t], i) => (
-                            <Reveal key={h} delay={0.16 + i * 0.08} className="border border-teal-accent bg-white p-7">
+                            <Reveal key={h} delay={0.08 + i * 0.08} className="border border-teal-accent bg-white p-7">
                                 <p className="text-xl font-bold text-night">{h}</p>
                                 <p className="mt-2.5 text-[15px] leading-normal">{t}</p>
                             </Reveal>
@@ -187,7 +187,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                                         {c.is_draft && <DraftTag className="absolute left-3 top-3 z-10" />}
                                         {c.hero_image ? <img src={img(c.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <PhotoPending />}
                                     </div>
-                                    <p className="text-sm text-muted">{c.client} · {c.year}</p>
+                                    <p className="text-sm text-muted">{c.year}</p>
                                     <h3 className="text-[26px] font-bold leading-[1.2] group-hover:text-teal-ink">{c.event}</h3>
                                 </Door>
                             </Reveal>
@@ -201,14 +201,16 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                 {hero.ownedImage && <ParallaxImage src={img(hero.ownedImage)} speed={0.6} imgClassName="opacity-45" />}
                 <div className="relative mx-auto max-w-[1360px] px-4 py-40 sm:px-10">
                     <Reveal>
-                        <Badge tone="white">Owned, not hired</Badge>
-                        <h2 className="max-w-[900px] text-[clamp(40px,4.8vw,72px)] font-bold leading-[1.02] tracking-[-0.025em]">Our warehouses. Our fleet. Our crew.</h2>
-                        <p className="mt-7 max-w-[640px] text-xl leading-[1.55] text-white/85">
+                        <h2 className="max-w-[900px] text-[clamp(48px,6vw,96px)] font-bold leading-[0.98] tracking-[-0.03em]">Owned, not hired.</h2>
+                        <p className="mt-6 text-[clamp(20px,1.8vw,26px)] font-semibold text-teal-accent">Our warehouses. Our fleet. Our crew.</p>
+                        <p className="mt-5 max-w-[640px] text-xl leading-[1.55] text-white/85">
                             Five departments under full-time heads. Structures, AV, décor, furniture and staging held in our own warehouses and moved on our own fleet — no subcontracted delivery on core scope.
                         </p>
                     </Reveal>
                     <ul className="mt-14 flex flex-wrap gap-3">
-                        {['50m clear-span structures', 'Generators to 275 kVA', 'D&B line array', 'P2 / P5 LED', 'BOSCH interpretation', 'Outside-broadcast van', 'Prime movers to vans'].map((t, i) => (
+                        {/* Broad capability in place of model names (5 Nov review); figures from the verified stats and
+                          * Capability Master File. Refine against the company profile Susan is sending. */}
+                        {['Kenya’s only 50m clear-span structures', '30,000+ sqm of tent structures', 'Sound for audiences up to 50,000', '1,000+ sqm of staging', 'Our own power, to 275 kVA', 'Indoor and outdoor LED screens', 'Our own transport fleet'].map((t, i) => (
                             <Reveal as="li" key={t} delay={i * 0.05} y={12} className="border border-white/50 px-4.5 py-3 text-[15px]">{t}</Reveal>
                         ))}
                     </ul>

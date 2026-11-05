@@ -55,6 +55,14 @@ export default function Site({ children }) {
                         <strong className="font-bold text-teal-accent">Preview for review.</strong>{' '}
                         A working draft, not yet public. Notes in [brackets] mark details still being confirmed; cases marked Draft await client clearance.
                     </p>
+                    <p className="flex shrink-0 items-center gap-3">
+                        <span className="text-white/75">Colour look:</span>
+                        {[['grey', 'Grey'], ['teal', 'Teal']].map(([look, label]) => (
+                            site.look === look
+                                ? <strong key={look} aria-current="true" className="font-bold text-white">{label}</strong>
+                                : <a key={look} href={`?look=${look}`} className="font-semibold text-teal-accent underline-offset-4 hover:underline">{label}</a>
+                        ))}
+                    </p>
                     <a href="/preview/exit" className="shrink-0 font-semibold text-teal-accent underline-offset-4 hover:underline">Exit preview</a>
                 </div>
             )}
@@ -68,7 +76,7 @@ export default function Site({ children }) {
                             <Link key={href} href={href} className={solid ? 'text-ink hover:text-teal-ink' : 'text-white hover:text-teal-light'}>{label}</Link>
                         ))}
                         <Link href="/contact" className={`rounded-full px-5 py-3 font-semibold ${solid ? 'bg-teal-ink text-white hover:bg-teal-dark' : 'bg-white text-night hover:bg-teal-light'}`}>
-                            Start a conversation
+                            Contact us
                         </Link>
                     </nav>
                     <button
@@ -83,7 +91,7 @@ export default function Site({ children }) {
                 {open && (
                     <nav aria-label="Mobile" className="flex flex-col gap-1 border-t border-teal-light bg-white px-4 pb-6 pt-2 lg:hidden">
                         {nav.map(([label, href]) => <Link key={href} href={href} className="py-3 text-lg text-ink">{label}</Link>)}
-                        <Link href="/contact" className="mt-2 rounded-full bg-teal-ink px-5 py-3 text-center font-semibold text-white">Start a conversation</Link>
+                        <Link href="/contact" className="mt-2 rounded-full bg-teal-ink px-5 py-3 text-center font-semibold text-white">Contact us</Link>
                     </nav>
                 )}
             </header>

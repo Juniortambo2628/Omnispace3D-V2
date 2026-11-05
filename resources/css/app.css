@@ -18,10 +18,32 @@
     --color-teal-dark: #077373;
     --color-teal-accent: #19AFAC;
     --color-teal-light: #D6F0EF;
-    --color-night: #111818;
+    --color-night: #333333;         /* dark sections and headings: brand dark grey, never black (5 Nov 2026 review) */
     --color-ink: #333333;
     --color-muted: #6E6E6E;
     --color-charcoal: #333333;
+}
+
+/*
+ * Teal look (?look=teal or SITE_LOOK=teal): headings and dark sections turn brand teal-dark, and
+ * accent text on those sections moves to teal-light so it stays readable (4.7:1 on teal-dark).
+ * The default (grey) look is the @theme above.
+ */
+:root[data-look='teal'] {
+    --color-night: #077373;
+    --color-teal-accent: #D6F0EF;
+}
+
+/* In the teal look only headings turn teal: body text, labels and values set in `text-night` stay
+ * brand dark grey, while card titles inside them keep the teal. Kept in the utilities layer at the
+ * same specificity as `.text-night`, so hover colours still win. */
+@layer utilities {
+    :where(:root[data-look='teal']) .text-night:not(:where(h1, h2, h3, h4, h5, h6)) {
+        color: var(--color-charcoal);
+    }
+    :where(:root[data-look='teal']) .text-night:not(:where(h1, h2, h3, h4, h5, h6)) :where(h2, h3, h4) {
+        color: var(--color-night);
+    }
 }
 
 /* Gem loader: facets pulse in turn (Components/Motion.jsx). */

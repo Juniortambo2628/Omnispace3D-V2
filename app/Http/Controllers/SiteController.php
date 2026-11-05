@@ -61,7 +61,7 @@ class SiteController extends Controller
             ]) + ['testimonial' => $caseStudy->publicTestimonial(), 'is_draft' => $caseStudy->is_draft],
             'related' => CaseStudy::viewable()->whereKeyNot($caseStudy->id)
                 ->whereHas('services', fn ($q) => $q->whereIn('services.id', $caseStudy->services->pluck('id')))
-                ->limit(3)->get(['title', 'slug', 'client', 'hero_image', 'permission_on_file', 'published_at'])->append('is_draft'),
+                ->limit(3)->get(['title', 'slug', 'client', 'event', 'year', 'hero_image', 'permission_on_file', 'published_at'])->append('is_draft'),
         ], Seo::meta(
             $caseStudy->title,
             $caseStudy->seo_description ?? str($caseStudy->context)->limit(155)->toString(),

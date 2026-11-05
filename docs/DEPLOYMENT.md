@@ -1,6 +1,6 @@
 # Deploying omnispace3d.com to Bluehost (cPanel)
 
-The pipeline is GitHub Actions to cPanel over SSH (`.github/workflows/ci-deploy.yml`). It runs on every push to `main`, or by hand under **Actions › CI / Deploy › Run workflow**, from any branch.
+The pipeline is GitHub Actions to cPanel over SSH (`.github/workflows/ci-deploy.yml`). It runs on every push to the default branch (`scaffold/no-cost-stack`) or `main`, which includes merging a pull request, or by hand under **Actions › CI / Deploy › Run workflow**, from any branch.
 
 CI builds `vendor/` and `public/build/`, so the server needs neither Composer nor Node. `deploy/remote.sh` then runs on the server and handles the `.env`, migrations, caches and the `public_html` link.
 
@@ -70,7 +70,7 @@ cPanel locks the primary domain's document root to `public_html`, and on this ac
 
 ## Day to day
 
-- **Merging to `main` deploys.** The deploy uploads files, migrates, rebuilds caches and smoke-tests the homepage.
+- **Merging a PR into the default branch (or `main`) deploys.** The deploy uploads files, migrates, rebuilds caches and smoke-tests the homepage.
 - **Content is never overwritten.** Uploads live in `storage/app/public`, which the upload excludes, and the seeder only runs when ticked.
 - **Launching the full site:** set the variable `LAUNCH_FULL_SITE=true` and re-run the workflow.
 - **Rolling back:** re-run the workflow on an earlier commit. To take omnispace3d.com back to the old site, delete the `BEGIN/END OmniSpace3D app` block from `~/public_html/.htaccess`. Other domains are never affected.
