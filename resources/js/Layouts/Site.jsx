@@ -76,7 +76,7 @@ export default function Site({ children }) {
                             <Link key={href} href={href} className={solid ? 'text-ink hover:text-teal-ink' : 'text-white hover:text-teal-light'}>{label}</Link>
                         ))}
                         <Link href="/contact" className={`rounded-full px-5 py-3 font-semibold ${solid ? 'bg-teal-ink text-white hover:bg-teal-dark' : 'bg-white text-night hover:bg-teal-light'}`}>
-                            Start a conversation
+                            Contact us
                         </Link>
                     </nav>
                     <button
@@ -91,7 +91,7 @@ export default function Site({ children }) {
                 {open && (
                     <nav aria-label="Mobile" className="flex flex-col gap-1 border-t border-teal-light bg-white px-4 pb-6 pt-2 lg:hidden">
                         {nav.map(([label, href]) => <Link key={href} href={href} className="py-3 text-lg text-ink">{label}</Link>)}
-                        <Link href="/contact" className="mt-2 rounded-full bg-teal-ink px-5 py-3 text-center font-semibold text-white">Start a conversation</Link>
+                        <Link href="/contact" className="mt-2 rounded-full bg-teal-ink px-5 py-3 text-center font-semibold text-white">Contact us</Link>
                     </nav>
                 )}
             </header>

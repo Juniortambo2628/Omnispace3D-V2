@@ -26,7 +26,6 @@ export default function WorkShow({ case: c, related }) {
                 <div className="mt-7 flex flex-wrap items-end justify-between gap-10">
                     <h1 className="max-w-[980px] text-[clamp(44px,6vw,92px)] font-bold leading-[0.98] tracking-[-0.03em] text-night">{c.event}</h1>
                     <dl className="grid grid-cols-2 gap-x-10 gap-y-4 text-[15px]">
-                        <div><dt className="text-muted">Client</dt><dd className="mt-1 font-semibold text-night">{c.client}</dd></div>
                         <div><dt className="text-muted">Year</dt><dd className="mt-1 font-semibold text-night">{c.year}</dd></div>
                         {venue && <div><dt className="text-muted">Venues</dt><dd className="mt-1 font-semibold text-night">{venue.label.replace(/^venues?\s*[—,-]?\s*/i, '')}</dd></div>}
                     </dl>
@@ -115,21 +114,13 @@ export default function WorkShow({ case: c, related }) {
                 </section>
             )}
 
-            {/* 6 · safety line + 7 · client's word */}
-            {(c.safety_line || c.testimonial) && (
-                <section className="mx-auto flex max-w-[1360px] flex-wrap gap-18 px-4 py-32 sm:px-10">
-                    {c.safety_line && (
-                        <Reveal className="min-w-0 flex-[1_1_360px] border-t-4 border-teal bg-teal-light p-10">
-                            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-dark">Safety</p>
-                            <p className="mt-4 text-xl leading-normal text-night">{c.safety_line}</p>
-                        </Reveal>
-                    )}
-                    {c.testimonial && (
-                        <Reveal as="blockquote" delay={0.1} className="min-w-0 flex-[2_1_560px]">
-                            <p className="text-[clamp(26px,2.8vw,40px)] font-medium leading-[1.3] text-night">“{c.testimonial.quote}”</p>
-                            <footer className="mt-6 text-muted">— {c.testimonial.attribution}</footer>
-                        </Reveal>
-                    )}
+            {/* 7 · client's word. No per-case safety block: the home page's de-risking section covers it (5 Nov review). */}
+            {c.testimonial && (
+                <section className="mx-auto max-w-[1360px] px-4 py-32 sm:px-10">
+                    <Reveal as="blockquote" className="max-w-[1000px]">
+                        <p className="text-[clamp(26px,2.8vw,40px)] font-medium leading-[1.3] text-night">“{c.testimonial.quote}”</p>
+                        <footer className="mt-6 text-muted">— {c.testimonial.attribution}</footer>
+                    </Reveal>
                 </section>
             )}
 
@@ -146,8 +137,8 @@ export default function WorkShow({ case: c, related }) {
                                             {r.is_draft && <DraftTag className="absolute left-3 top-3 z-10" />}
                                             {r.hero_image ? <img src={img(r.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <PhotoPending />}
                                         </div>
-                                        <p className="text-sm text-muted">{r.client}</p>
-                                        <h3 className="flex items-center gap-2 text-2xl font-bold group-hover:text-teal-ink">{r.title} <Arrow className="opacity-0 transition group-hover:opacity-100" /></h3>
+                                        <p className="text-sm text-muted">{r.year}</p>
+                                        <h3 className="flex items-center gap-2 text-2xl font-bold group-hover:text-teal-ink">{r.event ?? r.title} <Arrow className="opacity-0 transition group-hover:opacity-100" /></h3>
                                     </Link>
                                 </Reveal>
                             ))}

@@ -73,7 +73,7 @@ export function CaseCard({ item, Wrapper }) {
                 {item.is_draft && <DraftTag className="absolute left-3 top-3 z-10" />}
                 {item.hero_image ? <img src={img(item.hero_image)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <PhotoPending />}
             </div>
-            <p className="text-sm text-muted">{[item.client, item.year].filter(Boolean).join(' · ')}</p>
+            {item.year && <p className="text-sm text-muted">{item.year}</p>}
             <h3 className="text-[24px] font-bold leading-[1.2] group-hover:text-teal-ink">{item.event ?? item.title}</h3>
         </W>
     );
