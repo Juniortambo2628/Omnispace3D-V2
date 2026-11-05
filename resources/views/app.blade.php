@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-KE">
+<html lang="en-KE" data-look="{{ \App\Support\Look::current() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

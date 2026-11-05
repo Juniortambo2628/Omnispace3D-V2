@@ -55,6 +55,14 @@ export default function Site({ children }) {
                         <strong className="font-bold text-teal-accent">Preview for review.</strong>{' '}
                         A working draft, not yet public. Notes in [brackets] mark details still being confirmed; cases marked Draft await client clearance.
                     </p>
+                    <p className="flex shrink-0 items-center gap-3">
+                        <span className="text-white/75">Colour look:</span>
+                        {[['grey', 'Grey'], ['teal', 'Teal']].map(([look, label]) => (
+                            site.look === look
+                                ? <strong key={look} aria-current="true" className="font-bold text-white">{label}</strong>
+                                : <a key={look} href={`?look=${look}`} className="font-semibold text-teal-accent underline-offset-4 hover:underline">{label}</a>
+                        ))}
+                    </p>
                     <a href="/preview/exit" className="shrink-0 font-semibold text-teal-accent underline-offset-4 hover:underline">Exit preview</a>
                 </div>
             )}

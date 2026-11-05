@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Setting;
+use App\Support\Look;
 use App\Support\Preview;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -21,6 +22,7 @@ class HandleInertiaRequests extends Middleware
                 'fullSite' => (bool) config('omnispace.full_site') || Preview::active(),
                 'preview' => Preview::mode(),
                 'launched' => (bool) config('omnispace.full_site'),
+                'look' => Look::current(),
                 'address' => Setting::get('address'),
                 'email' => Setting::get('email'),
                 'phones' => Setting::get('phones', []),
