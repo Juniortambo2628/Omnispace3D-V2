@@ -9,8 +9,7 @@ CI builds `vendor/` and `public/build/`, so the server needs neither Composer no
 ```
 ~/<DEPLOY_PATH>/                          ← the Laravel app (never web-reachable)
 ~/public_html/                            ← omnispace3d.com's document root, AND the document roots of
-                                            many addon domains/subdomains (argenti.co.ke, silverskyevents.*,
-                                            omnishop.*, shop.*, …). NEVER move or replace it.
+                                            the other sites hosted on this account. NEVER move or replace it.
 ~/public_html/omnispace3d-app  →  <DEPLOY_PATH>/public      (symlink)
 ~/public_html/.htaccess                   ← top block "BEGIN/END OmniSpace3D app" routes only the
                                             omnispace3d.com / www host into omnispace3d-app/
@@ -33,7 +32,7 @@ cPanel locks the primary domain's document root to `public_html`, and on this ac
    - cPanel › **Email Routing** › `omnispace3d.com` › **Remote Mail Exchanger**. This hands mail for `@omnispace3d.com` to Google instead of a non-existent local mailbox.
    - DNS: the domain's SPF record must also allow Bluehost, e.g. `v=spf1 include:_spf.google.com include:bluehost.com ~all`.
    - Optional, later: a Workspace admin creates an **App Password** for `info@omnispace3d.com`. Add it as the `MAIL_PASSWORD` secret and the site switches to Google SMTP.
-4. **GitHub secrets** (repo › Settings › Secrets and variables › Actions › *Secrets*):
+4. **GitHub secrets** go in the **`production` environment** (repo › Settings › Environments › `production` › *Environment secrets*), not repository secrets. Under *Deployment branches and tags*, allow only the default branch. A workflow edited on any other branch then can't read them, which matters once collaborators can push branches (see "Working with the OmniSpace team" below):
 
    | Secret | Value |
    |---|---|
@@ -55,7 +54,7 @@ cPanel locks the primary domain's document root to `public_html`, and on this ac
 
 6. **First deploy:** Actions › CI / Deploy › Run workflow. Pick the branch and tick **both** boxes: *run_seeder* and *link_public_html*.
    After launch, never tick *run_seeder* again: it resets stats, service copy and Site Settings. To load new draft case copy, tick *seed_case_copy* instead. It fills only blank case fields.
-   - Set `DEPLOY_PATH` as an **absolute** path (leading `/`, e.g. `/home2/omnispac/omnispace3d-app`). A relative value is resolved against the home folder.
+   - Set `DEPLOY_PATH` as an **absolute** path (leading `/`, e.g. `/home/<cpaneluser>/omnispace3d-app`). A relative value is resolved against the home folder.
 7. **Admin login:** in cPanel › Terminal, run:
    ```
    cd ~/omnispace3d && /opt/cpanel/ea-php83/root/usr/bin/php artisan make:filament-user
@@ -74,3 +73,13 @@ cPanel locks the primary domain's document root to `public_html`, and on this ac
 - **Content is never overwritten.** Uploads live in `storage/app/public`, which the upload excludes, and the seeder only runs when ticked.
 - **Launching the full site:** set the variable `LAUNCH_FULL_SITE=true` and re-run the workflow.
 - **Rolling back:** re-run the workflow on an earlier commit. To take omnispace3d.com back to the old site, delete the `BEGIN/END OmniSpace3D app` block from `~/public_html/.htaccess`. Other domains are never affected.
+
+## Working with the OmniSpace team
+
+The OmniSpace team works through Claude Code signed in to GitHub as the `Omnispace3D` account, added as a collaborator with write access. Their Claude follows `CLAUDE.md`: it works on a branch and opens a pull request, and Kevin reviews and merges (`.claude/skills/steward/SKILL.md`).
+
+What enforces that, set once by Kevin (repo › Settings):
+
+- **Rules › Rulesets:** a branch ruleset on the default branch that requires a pull request with 1 approval and review from Code Owners, requires the `test` status check to pass, and blocks force pushes and deletion. Kevin is on the bypass list so he can merge his own changes. Rulesets on a private repository need GitHub Pro; on a public one they are free.
+- **`.github/CODEOWNERS`:** code, config, workflows, the database, `CLAUDE.md` and `.claude/` need Kevin's approval. Wording and styling of the public pages need only CI.
+- **Environments › `production`:** holds the deploy secrets, limited to the default branch (step 4 above).

@@ -48,6 +48,10 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' &&
         (github.ref == 'refs/heads/main' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)))
+    # The deploy secrets (SSH_*, DB_*, MAIL_PASSWORD, ...) belong in the "production"
+    # environment, limited to the default branch, so a workflow edited on any other
+    # branch can't read them. See docs/DEPLOYMENT.md.
+    environment: production
     runs-on: ubuntu-latest
     env:
       SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
