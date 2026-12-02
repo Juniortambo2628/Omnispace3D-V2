@@ -98,7 +98,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                 </section>
             )}
 
-            {/* 4 — logo wall: greyscale on white (dark-ink logos vanish on Night/Teal) */}
+            {/* 4 — logo wall: full colour on white, as the client asked (Dec 2026); dark-ink logos vanish on Night/Teal */}
             {logos.length > 0 && (
                 <section aria-label="Clients" className="border-y border-teal-light">
                     <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-10">
@@ -106,7 +106,7 @@ export default function Home({ hero, stats, lead, featured, logos, services }) {
                         <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] border-l border-t border-teal-light">
                             {logos.map((l) => (
                                 <li key={l.name} className="flex h-30 items-center justify-center border-b border-r border-teal-light p-5">
-                                    <img src={img(l.logo)} alt={l.name} loading="lazy" className="max-h-16 max-w-[130px] opacity-75 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0" />
+                                    <img src={img(l.logo)} alt={l.name} loading="lazy" className="max-h-16 max-w-[130px]" />
                                 </li>
                             ))}
                         </ul>
