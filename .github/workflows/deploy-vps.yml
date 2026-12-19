@@ -1,0 +1,54 @@
+# Fallback host: deploys the site to the OKJT Hestia VPS with the OKJT deploy-kit
+# (Juniortambo2628/OKJT, deploy-kit/README.md). Started by hand only, from
+# Actions > Deploy to VPS (fallback) > Run workflow, so it never runs alongside
+# the normal cPanel deploy in ci-deploy.yml.
+#
+# Needs in this repo: the shared VPS_* secrets (OKJT deploy-kit/local/set-vps-secrets.ps1)
+# and VPS_PROD_ENV, the full production .env for the VPS (its own DB, APP_KEY, mail).
+name: Deploy to VPS (fallback)
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Load starter content (ContentSeeder). Tick on the first deploy to an empty database.'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', tools: composer }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  deploy:
+    needs: test
+    uses: Juniortambo2628/OKJT/.github/workflows/deploy-laravel.yml@main
+    with:
+      domain: omnispace3d.com
+      app_name: omnispace
+      node_version: '22'
+      # The site sends mail inline and has no scheduled jobs.
+      queue: false
+      scheduler: false
+      seed: ${{ inputs.seed }}
+      health_path: /up
+    secrets:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+      ENV_FILE: ${{ secrets.VPS_PROD_ENV }}
