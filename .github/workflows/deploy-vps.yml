@@ -3,8 +3,10 @@
 # Actions > Deploy to VPS (fallback) > Run workflow, so it never runs alongside
 # the normal cPanel deploy in ci-deploy.yml.
 #
-# Needs in this repo: the shared VPS_* secrets (OKJT deploy-kit/local/set-vps-secrets.ps1)
-# and VPS_PROD_ENV, the full production .env for the VPS (its own DB, APP_KEY, mail).
+# Before the first run: run deploy/vps-bootstrap.sh once as root on the VPS (domain,
+# database, folders, the server's .env, automatic HTTPS), and copy the shared VPS_*
+# secrets here with OKJT deploy-kit/local/set-vps-secrets.ps1. The .env lives only on
+# the server (private/omnispace/shared/.env); no .env secret is kept in GitHub.
 name: Deploy to VPS (fallback)
 
 on:
@@ -51,4 +53,3 @@ jobs:
       VPS_USER: ${{ secrets.VPS_USER }}
       VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
       VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-      ENV_FILE: ${{ secrets.VPS_PROD_ENV }}
